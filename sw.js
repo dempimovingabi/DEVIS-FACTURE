@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dempi-cache-v5';
+const CACHE_NAME = 'dempi-cache-v7';
 const urlsToCache = [
   './',
   './index.html',
