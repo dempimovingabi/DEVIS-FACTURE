@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DEMPI MOVING - Devis & Facture</title>
+    <title>DEMPI MOVING-ABI - Devis, Bon de Livraison & Facture</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/png" href="icons/icon-192x192.png">
+    <meta name="theme-color" content="#2c3e50">
 </head>
 <body>
 
@@ -17,6 +18,7 @@
     <div id="side-menu" class="no-print">
         <h3>Navigation</h3>
         <button class="tab-btn active" onclick="switchTab('devis', this)">📄 Module Devis</button>
+        <button class="tab-btn" onclick="switchTab('livraison', this)">📦 Bon de Livraison</button>
         <button class="tab-btn" onclick="switchTab('facture', this)">🧾 Module Facture</button>
         <button class="btn-action" onclick="window.print()">🖨️ Aperçu / PDF</button>
         
@@ -37,9 +39,9 @@
             </select>
         </label>
         <label>Taille : <input type="number" id="header-size" value="26" min="10" max="50" oninput="updateHeaderStyle()"></label>
-        <label>Couleur : <input type="color" id="header-color" value="#333333" onchange="updateHeaderStyle()"></label>
+        <label>Couleur : <input type="color" id="header-color" value="#1e293b" onchange="updateHeaderStyle()"></label>
         <div style="display:flex; gap:10px; margin: 5px 0;">
-            <label><input type="checkbox" id="header-bold" onchange="updateHeaderStyle()"> Gras</label>
+            <label><input type="checkbox" id="header-bold" onchange="updateHeaderStyle()" checked> Gras</label>
             <label><input type="checkbox" id="header-italic" onchange="updateHeaderStyle()"> Italique</label>
         </div>
         <label>Style WordArt :
@@ -72,11 +74,10 @@
 
     <!-- MODULE DEVIS -->
     <div id="module-devis" class="document-container active">
-        <!-- EN-TÊTE MODIFIABLE (contenteditable="true" permet de cliquer et taper) -->
         <header class="entete">
             <div class="logo-box">
                 <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche')">
-                <img id="img-gauche" src="icon-192x192.png" alt="Logo Gauche">
+                <img id="img-gauche" src="icons/icon-192x192.png" alt="Logo Gauche">
             </div>
             <div class="entete-centre header-target">
                 <h1 contenteditable="true">Agence de Publicité</h1>
@@ -88,15 +89,14 @@
             </div>
             <div class="logo-box">
                 <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite')">
-                <img id="img-droite" src="icon-192x192.png" alt="Logo Droite">
+                <img id="img-droite" src="icons/icon-192x192.png" alt="Logo Droite">
             </div>
         </header>
 
         <hr>
 
-        <!-- DISPOSITION D'ORIGINE RETROUVÉE -->
         <div class="titre-section" style="display: flex; justify-content: space-between; align-items: center;">
-            <h3>DEVIS PROFORMA N° <input type="text" value="530" class="input-inline" style="width: 50px;"></h3>
+            <h3>DEVIS PROFORMA N° <input type="text" value="530" class="input-inline" style="width: 60px;"></h3>
             <h3>Kananga, le <input type="date" class="input-inline"></h3>
         </div>
 
@@ -133,7 +133,6 @@
 
         <p class="montant-lettres"><em>Nous disons : <span id="dev-lettres"></span></em></p>
 
-        <!-- SIGNATURE DEVIS : CENTRÉE SOUS LE NOM -->
         <div class="signature-section" style="text-align: center; margin-top: 40px;">
             <p style="text-align: right;">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
             <div style="margin-top: 20px;">
@@ -148,16 +147,83 @@
         </div>
     </div>
 
+    <!-- MODULE BON DE LIVRAISON -->
+    <div id="module-livraison" class="document-container">
+        <header class="entete">
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-l')">
+                <img id="img-gauche-l" src="icons/icon-192x192.png" alt="Logo Gauche">
+            </div>
+            <div class="entete-centre header-target">
+                <h1 contenteditable="true">Agence de Publicité</h1>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                <h3 contenteditable="true">ALL ART</h3>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire TMB : 00017-23000-32523250001-32</p>
+                <p contenteditable="true">Tél : +24382 003 93 44 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet), panneau de visibilité, menuiserie, maçonnerie, sonorisation, location (écran géant, fanfare…)</em></p>
+            </div>
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-l')">
+                <img id="img-droite-l" src="icons/icon-192x192.png" alt="Logo Droite">
+            </div>
+        </header>
+
+        <hr>
+
+        <div class="titre-section" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>BON DE LIVRAISON N° <input type="text" value="050/21" class="input-inline" style="width: 90px;"></h3>
+            <h3>Date : <input type="date" class="input-inline"></h3>
+        </div>
+
+        <div class="travail-section" style="margin-top: 15px;">
+            <p><strong>CLIENT / DESTINATAIRE :</strong> <input type="text" value="AIDES" class="input-inline" style="width: 250px;"></p>
+        </div>
+
+        <table id="table-livraison" class="custom-table livraison-table">
+            <thead>
+                <tr>
+                    <th>Qté</th>
+                    <th>Désignation</th>
+                    <th>Livrée</th>
+                    <th>Commandée</th>
+                    <th class="no-print">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody-livraison"></tbody>
+        </table>
+        <button class="no-print btn-add" onclick="ajouterLigne('livraison')">+ Ajouter une ligne</button>
+
+        <div class="livraison-signatures" style="display: flex; justify-content: space-between; margin-top: 50px; gap: 30px;">
+            <div style="flex: 1; text-align: center;">
+                <p><strong>Pour Réception</strong></p>
+                <div class="canvas-container" style="margin-top: 8px;">
+                    <canvas id="canvas-livraison-reception" class="signature-pad" width="260" height="110"></canvas>
+                    <button class="no-print clear-btn" onclick="clearCanvas('canvas-livraison-reception')">Effacer</button>
+                </div>
+            </div>
+            <div style="flex: 1; text-align: center;">
+                <p><strong>Pour la Livraison</strong></p>
+                <p style="font-weight: bold; font-style: italic; margin: 4px 0;">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 200px; font-weight: bold; font-style: italic;">
+                </p>
+                <div class="canvas-container">
+                    <canvas id="canvas-livraison-envoi" class="signature-pad" width="260" height="110"></canvas>
+                    <button class="no-print clear-btn" onclick="clearCanvas('canvas-livraison-envoi')">Effacer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODULE FACTURE -->
     <div id="module-facture" class="document-container">
         <header class="entete">
             <div class="logo-box">
                 <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-f')">
-                <img id="img-gauche-f" src="icon-192x192.png" alt="Logo Gauche">
+                <img id="img-gauche-f" src="icons/icon-192x192.png" alt="Logo Gauche">
             </div>
             <div class="entete-centre header-target">
                 <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING</h2>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
                 <h3 contenteditable="true">ALL ART</h3>
                 <p contenteditable="true">Tél : +24382 6222264 - +24397 628 69 29 &nbsp;|&nbsp; N° Compte FBNBank : 30130141854-11</p>
                 <p contenteditable="true">Email : dedickmpiana@gmail.com</p>
@@ -165,7 +231,7 @@
             </div>
             <div class="logo-box">
                 <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-f')">
-                <img id="img-droite-f" src="icon-192x192.png" alt="Logo Droite">
+                <img id="img-droite-f" src="icons/icon-192x192.png" alt="Logo Droite">
             </div>
         </header>
 
@@ -209,23 +275,20 @@
 
         <p class="montant-lettres"><em>Nous disons : <span id="fact-lettres"></span></em></p>
 
-        <!-- SIGNATURE FACTURE : CENTRÉE SOUS LE NOM -->
         <div class="signature-section" style="text-align: center; margin-top: 30px;">
             <p style="text-align: right;">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
             <div style="margin-top: 20px;">
-                <p>Pour DEMPI MOVING</p>
+                <p>Pour DEMPI MOVING-ABI</p>
                 <p>
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 250px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
                 <p>Artiste décorateur sérigraphe</p>
                 
                 <div style="display: flex; justify-content: center; align-items: flex-start; gap: 30px; margin-top: 15px;">
-                    <!-- Signature -->
                     <div class="canvas-container">
                         <canvas id="canvas-facture" class="signature-pad" width="300" height="120"></canvas>
                         <button class="no-print clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
                     </div>
-                    <!-- Sceau -->
                     <div class="stamp-area" onclick="document.getElementById('file-sceau').click()">
                         <input type="file" id="file-sceau" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau')">
                         <img id="img-sceau" src="" alt="Sceau" style="display:none;">
