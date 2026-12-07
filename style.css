@@ -247,7 +247,7 @@ hr { border: 1px solid #000; margin: 12px 0; }
 
 .montant-lettres { margin-top: 16px; min-height: 32px; word-wrap: break-word; }
 
-/* Signature démarrant au milieu du sceau avec transparence à l'intérieur du sceau */
+/* Signature superposée sur le sceau de la maison */
 .signature-section { position: relative; margin-top: 28px; text-align: center; }
 .date-droite { text-align: right; }
 .signataire-nom { margin: 8px 0; }
