@@ -32,10 +32,122 @@ function toggleThemeMode() {
     } catch (e) {}
 }
 
-// --- CONNEXION & SESSION ---
-const ACCESS_CODE = '1234';
+// --- CONNEXION, MOT DE PASSE OUBLIÉ & CHANGEMENT MOT DE PASSE ---
+const DEFAULT_ACCESS_CODE = '1234';
+const PASSWORD_KEY = 'dempi_access_code_v1';
 const SESSION_KEY = 'dempi_session_v1';
 const STORAGE_KEY = 'dempi_drafts_v1';
+
+function getStoredPassword() {
+    try {
+        return localStorage.getItem(PASSWORD_KEY) || DEFAULT_ACCESS_CODE;
+    } catch (e) {
+        return DEFAULT_ACCESS_CODE;
+    }
+}
+
+function setStoredPassword(newCode) {
+    try {
+        localStorage.setItem(PASSWORD_KEY, newCode);
+    } catch (e) {}
+}
+
+function openAuthModal(mode) {
+    const box = document.getElementById('auth-modal-box');
+    const title = document.getElementById('auth-subpanel-title');
+    const forgotPanel = document.getElementById('forgot-password-panel');
+    const changePanel = document.getElementById('change-password-panel');
+    const feedback = document.getElementById('subpanel-feedback');
+
+    feedback.style.display = 'none';
+    box.style.display = 'block';
+
+    if (mode === 'forgot') {
+        title.innerText = '🔑 Mot de passe oublié';
+        forgotPanel.style.display = 'block';
+        changePanel.style.display = 'none';
+    } else {
+        title.innerText = '🔄 Changer mot de passe';
+        forgotPanel.style.display = 'none';
+        changePanel.style.display = 'block';
+    }
+}
+
+function closeAuthModal() {
+    document.getElementById('auth-modal-box').style.display = 'none';
+    document.getElementById('subpanel-feedback').style.display = 'none';
+}
+
+function confirmForgotPassword(resetToDefault) {
+    const feedback = document.getElementById('subpanel-feedback');
+    const successBanner = document.getElementById('login-success');
+    const errorBanner = document.getElementById('login-error');
+
+    if (resetToDefault) {
+        setStoredPassword(DEFAULT_ACCESS_CODE);
+        document.getElementById('login-pin').value = DEFAULT_ACCESS_CODE;
+        feedback.innerText = `Code réinitialisé par défaut : ${DEFAULT_ACCESS_CODE}`;
+        feedback.style.display = 'block';
+        successBanner.innerText = `Mot de passe réinitialisé (${DEFAULT_ACCESS_CODE}).`;
+        successBanner.style.display = 'block';
+        errorBanner.style.display = 'none';
+        return;
+    }
+
+    const newPin = document.getElementById('reset-new-pin').value.trim();
+    if (!newPin || newPin.length < 3) {
+        feedback.innerText = "Entrez au moins 3 caractères pour le nouveau mot de passe.";
+        feedback.style.display = 'block';
+        return;
+    }
+
+    setStoredPassword(newPin);
+    document.getElementById('reset-new-pin').value = '';
+    document.getElementById('login-pin').value = newPin;
+    feedback.innerText = "Nouveau mot de passe enregistré ! Vous pouvez vous connecter.";
+    feedback.style.display = 'block';
+    successBanner.innerText = "Mot de passe mis à jour avec succès.";
+    successBanner.style.display = 'block';
+    errorBanner.style.display = 'none';
+}
+
+function confirmChangePassword() {
+    const currentVal = document.getElementById('current-pin-input').value.trim();
+    const newVal = document.getElementById('new-pin-input').value.trim();
+    const confirmVal = document.getElementById('confirm-pin-input').value.trim();
+    const feedback = document.getElementById('subpanel-feedback');
+    const successBanner = document.getElementById('login-success');
+    const errorBanner = document.getElementById('login-error');
+
+    const activeCode = getStoredPassword();
+    if (currentVal !== activeCode) {
+        feedback.innerText = "Le mot de passe actuel est incorrect.";
+        feedback.style.display = 'block';
+        return;
+    }
+    if (!newVal || newVal.length < 3) {
+        feedback.innerText = "Le nouveau mot de passe doit contenir au moins 3 caractères.";
+        feedback.style.display = 'block';
+        return;
+    }
+    if (newVal !== confirmVal) {
+        feedback.innerText = "La confirmation ne correspond pas au nouveau mot de passe.";
+        feedback.style.display = 'block';
+        return;
+    }
+
+    setStoredPassword(newVal);
+    document.getElementById('current-pin-input').value = '';
+    document.getElementById('new-pin-input').value = '';
+    document.getElementById('confirm-pin-input').value = '';
+    document.getElementById('login-pin').value = newVal;
+
+    feedback.innerText = "Mot de passe changé avec succès !";
+    feedback.style.display = 'block';
+    successBanner.innerText = "Mot de passe modifié avec succès.";
+    successBanner.style.display = 'block';
+    errorBanner.style.display = 'none';
+}
 
 function handleLogin(event) {
     event.preventDefault();
@@ -43,14 +155,19 @@ function handleLogin(event) {
     const pinInput = document.getElementById('login-pin').value.trim();
     const remember = document.getElementById('login-remember').checked;
     const errorEl = document.getElementById('login-error');
+    const successEl = document.getElementById('login-success');
 
-    if (pinInput !== ACCESS_CODE) {
-        errorEl.innerText = "Code d'accès incorrect. Réessayez (code par défaut : 1234).";
+    if (pinInput !== getStoredPassword()) {
+        errorEl.innerText = "Mot de passe incorrect. Vérifiez votre code ou cliquez sur « Mot de passe oublié ».";
         errorEl.style.display = 'block';
+        successEl.style.display = 'none';
         return;
     }
 
     errorEl.style.display = 'none';
+    successEl.style.display = 'none';
+    closeAuthModal();
+
     const sessionData = { user: userInput, loggedInAt: Date.now() };
     if (remember) {
         localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
@@ -95,12 +212,18 @@ function checkExistingSession() {
     document.getElementById('app-shell').style.display = 'none';
 }
 
-// --- NAVIGATION, HISTORIQUE & BOUTON RETOUR ---
+// --- NAVIGATION, HISTORIQUE, BOUTON RETOUR & GESTE TACTILE (SWIPE GAUCHE/DROITE) ---
 let currentActiveModule = 'devis';
 let navigationHistory = [];
 
-function toggleMenu() {
-    document.getElementById('side-menu').classList.toggle('open');
+function toggleMenu(forceState) {
+    const menu = document.getElementById('side-menu');
+    if (!menu) return;
+    if (typeof forceState === 'boolean') {
+        menu.classList.toggle('open', forceState);
+    } else {
+        menu.classList.toggle('open');
+    }
 }
 
 function activateModuleView(tab) {
@@ -155,6 +278,58 @@ function goBack() {
     }
 }
 
+// Glissement tactile au doigt : droite -> gauche pour fermer / retour, gauche -> droite pour ouvrir le menu
+(function initSwipeGestures() {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    document.addEventListener('touchstart', (e) => {
+        // Ignorer le tracé sur les zones de signature
+        if (e.target && e.target.closest && e.target.closest('.signature-stamp-stack')) {
+            tracking = false;
+            return;
+        }
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+        tracking = false;
+
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+        const deltaX = endX - startX;
+        const deltaY = endY - startY;
+
+        // Mouvement principalement horizontal (>= 65px)
+        if (Math.abs(deltaX) < 65 || Math.abs(deltaX) < Math.abs(deltaY) * 1.4) return;
+
+        const appShell = document.getElementById('app-shell');
+        if (!appShell || appShell.style.display === 'none') return;
+
+        const menu = document.getElementById('side-menu');
+        const isMenuOpen = menu && menu.classList.contains('open');
+
+        if (deltaX < 0) {
+            // Glissement droite -> gauche : ferme le menu si ouvert, sinon retourne en arrière
+            if (isMenuOpen) {
+                toggleMenu(false);
+            } else {
+                goBack();
+            }
+        } else if (deltaX > 0) {
+            // Glissement gauche -> droite : ouvre le menu latéral
+            if (!isMenuOpen) {
+                toggleMenu(true);
+            }
+        }
+    }, { passive: true });
+})();
+
 // --- NUMÉROTATION SUIVANTE & RÉINITIALISATION ---
 function incrementDocumentNumber() {
     const container = document.getElementById('module-' + currentActiveModule);
@@ -199,10 +374,10 @@ function saveDrafts() {
             fields: {},
             editableTexts
         };
-        document.querySelectorAll('.document-container input, .document-container select').forEach((el, idx) => {
+        document.querySelectorAll('.document-container input, .document-container select, #side-menu input, #side-menu select').forEach((el, idx) => {
             if (el.type === 'file') return;
             const key = el.id || `field_${idx}`;
-            payload.fields[key] = el.value;
+            payload.fields[key] = el.type === 'checkbox' ? el.checked : el.value;
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (e) {}
@@ -221,11 +396,15 @@ function loadDrafts() {
         if (Array.isArray(payload.factureSoldeData)) factureSoldeData = payload.factureSoldeData;
 
         if (payload.fields) {
-            document.querySelectorAll('.document-container input, .document-container select').forEach((el, idx) => {
+            document.querySelectorAll('.document-container input, .document-container select, #side-menu input, #side-menu select').forEach((el, idx) => {
                 if (el.type === 'file') return;
                 const key = el.id || `field_${idx}`;
                 if (Object.prototype.hasOwnProperty.call(payload.fields, key)) {
-                    el.value = payload.fields[key];
+                    if (el.type === 'checkbox') {
+                        el.checked = Boolean(payload.fields[key]);
+                    } else {
+                        el.value = payload.fields[key];
+                    }
                 }
             });
         }
@@ -283,6 +462,7 @@ window.addEventListener('beforeprint', () => {
 
 // --- PERSONNALISATION ENTETE ("DEMPI MOVING-ABI" + "ALL ART") ---
 const WORDART_CLASSES = [
+    'wa-grad-custom',
     'wa-grad-rainbow',
     'wa-grad-aurora',
     'wa-grad-ocean',
@@ -294,6 +474,13 @@ const WORDART_CLASSES = [
     'wa-shadow'
 ];
 
+function toggleCustomGradientBox() {
+    const wordartSelect = document.getElementById('header-wordart');
+    const customBox = document.getElementById('custom-gradient-box');
+    if (!wordartSelect || !customBox) return;
+    customBox.style.display = wordartSelect.value === 'wa-grad-custom' ? 'flex' : 'none';
+}
+
 function updateHeaderStyle() {
     const font = document.getElementById('header-font').value;
     const sizeVal = parseFloat(document.getElementById('header-size').value) || 26;
@@ -302,6 +489,24 @@ function updateHeaderStyle() {
     const isItalic = document.getElementById('header-italic').checked;
     const wordart = document.getElementById('header-wordart').value;
     const isGradient = wordart.startsWith('wa-grad-');
+
+    if (wordart === 'wa-grad-custom') {
+        const c1 = document.getElementById('grad-c1').value;
+        const c2 = document.getElementById('grad-c2').value;
+        const c3 = document.getElementById('grad-c3').value;
+        const c4 = document.getElementById('grad-c4').value;
+        const angle = document.getElementById('grad-angle').value;
+        const hasShadow = document.getElementById('grad-shadow').checked;
+
+        document.documentElement.style.setProperty(
+            '--custom-grad-bg',
+            `linear-gradient(${angle}, ${c1} 0%, ${c2} 35%, ${c3} 70%, ${c4} 100%)`
+        );
+        document.documentElement.style.setProperty(
+            '--custom-grad-shadow',
+            hasShadow ? 'drop-shadow(2px 4px 2px rgba(30, 41, 59, 0.45))' : 'none'
+        );
+    }
 
     document.querySelectorAll('.header-wordart-item').forEach(el => {
         const isMainTitle = el.classList.contains('main-title');
@@ -325,6 +530,8 @@ function updateHeaderStyle() {
             el.classList.add(wordart);
         }
     });
+
+    saveDrafts();
 }
 
 // --- PERSONNALISATION TABLEAU ---
@@ -769,6 +976,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkExistingSession();
     loadDrafts();
+    toggleCustomGradientBox();
+    updateHeaderStyle();
 
     document.querySelectorAll('.logo-box img').forEach(img => {
         if (!img.getAttribute('src')) {
@@ -784,7 +993,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTable('facture-ajout');
     renderTable('facture-solde');
 
-    document.querySelectorAll('.document-container input, .document-container select').forEach(el => {
+    document.querySelectorAll('.document-container input, .document-container select, #side-menu input, #side-menu select').forEach(el => {
         if (el.type === 'file') return;
         el.addEventListener('change', saveDrafts);
         el.addEventListener('input', saveDrafts);
