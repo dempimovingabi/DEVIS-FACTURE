@@ -34,7 +34,7 @@ body {
 #side-menu label { font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
 #side-menu input, #side-menu select { width: 135px; padding: 4px; font-size: 13px; }
 
-.tab-btn, .btn-action { padding: 9px 10px; font-size: 14px; cursor: pointer; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 6px; text-align: left; width: 100%; font-weight: 500; }
+.tab-btn, .btn-action { padding: 8px 10px; font-size: 14px; cursor: pointer; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 6px; text-align: left; width: 100%; font-weight: 500; }
 .tab-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
 .btn-action { background: #16a34a; color: white; border: none; text-align: center; font-weight: bold; margin-top: 5px; }
 
@@ -169,6 +169,7 @@ hr { border: 1px solid #000; margin: 12px 0; }
 .custom-table th { background: #f9f9f9; }
 .custom-table tbody tr td:nth-child(3) { text-align: left; }
 .livraison-table tbody tr td:nth-child(2) { text-align: left; }
+.solde-table tbody tr td:nth-child(2) { text-align: left; }
 .custom-table td.selected-cell { outline: 2px solid blue; background-color: rgba(0,0,255,0.1); }
 .btn-add { margin-top: 8px; padding: 6px 12px; cursor: pointer; background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 4px; }
 .btn-del { background: #ff4d4d; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 3px; }
@@ -246,6 +247,13 @@ hr { border: 1px solid #000; margin: 12px 0; }
 }
 
 .montant-lettres { margin-top: 16px; min-height: 32px; word-wrap: break-word; }
+.mode-paiement { margin-top: 8px; }
+
+/* Planning des travaux */
+.planning-body { line-height: 1.5; }
+.planning-titre-centre { text-align: center; text-decoration: underline; margin: 10px 0; }
+.planning-body h4 { margin: 14px 0 6px; }
+.planning-body p { margin: 6px 0; }
 
 /* Signature superposée sur le sceau de la maison */
 .signature-section { position: relative; margin-top: 28px; text-align: center; }
