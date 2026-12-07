@@ -113,6 +113,7 @@
                     <option value="Times New Roman">Times New Roman</option>
                     <option value="Arial">Arial</option>
                     <option value="Arial Black">Arial Black</option>
+                    <option value="Impact">Impact</option>
                     <option value="Courier New">Courier New</option>
                     <option value="Georgia">Georgia</option>
                     <option value="Verdana">Verdana</option>
@@ -128,10 +129,14 @@
                 <label><input type="checkbox" id="header-bold" onchange="updateHeaderStyle()" checked> Gras</label>
                 <label><input type="checkbox" id="header-italic" onchange="updateHeaderStyle()"> Italique</label>
             </div>
-            <label>Style WordArt :
+            <label>WordArt / Dégradé :
                 <select id="header-wordart" onchange="updateHeaderStyle()">
-                    <option value="none">Normal</option>
-                    <option value="wa-gradient">Dégradé</option>
+                    <option value="none">Normal (Couleur unie)</option>
+                    <option value="wa-grad-rainbow">1. Dégradé Arc-en-ciel & Ombre</option>
+                    <option value="wa-grad-aurora">2. Dégradé Aurore (Rose / Or / Bleu)</option>
+                    <option value="wa-grad-ocean">3. Dégradé Océan & Émeraude</option>
+                    <option value="wa-grad-sunset">4. Dégradé Braise & Soleil</option>
+                    <option value="wa-grad-royal">5. Dégradé Royal & Magenta</option>
                     <option value="wa-neon">Néon</option>
                     <option value="wa-3d">3D</option>
                     <option value="wa-outline">Contour</option>
@@ -274,8 +279,8 @@
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
-                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                    <h3 contenteditable="true">ALL ART</h3>
+                    <h2 class="main-title header-wordart-item" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 class="header-sub header-wordart-item" contenteditable="true">ALL ART</h3>
                     <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
                     <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                     <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
@@ -330,6 +335,7 @@
 
             <div class="signature-section">
                 <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
+                <p class="pour-mention" contenteditable="true">Pour DEMPI MOVING-ABI</p>
                 <p class="signataire-nom">
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
@@ -362,8 +368,8 @@
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
-                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                    <h3 contenteditable="true">ALL ART</h3>
+                    <h2 class="main-title header-wordart-item" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 class="header-sub header-wordart-item" contenteditable="true">ALL ART</h3>
                     <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
                     <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                     <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet), panneau de visibilité, menuiserie, maçonnerie, sonorisation, location (écran géant, fanfare…)</em></p>
@@ -416,7 +422,7 @@
                 </div>
 
                 <div class="livraison-col">
-                    <p><strong>Pour la Livraison</strong></p>
+                    <p class="pour-mention" contenteditable="true"><strong>Pour la Livraison • DEMPI MOVING-ABI</strong></p>
                     <p style="font-weight: bold; font-style: italic; margin: 4px 0;">
                         <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 200px; font-weight: bold; font-style: italic;">
                     </p>
@@ -450,8 +456,8 @@
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
-                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                    <h3 contenteditable="true">ALL ART</h3>
+                    <h2 class="main-title header-wordart-item" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 class="header-sub header-wordart-item" contenteditable="true">ALL ART</h3>
                     <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
                     <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                     <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
@@ -521,11 +527,11 @@
 
             <div class="signature-section">
                 <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
-                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="pour-mention" contenteditable="true">Pour DEMPI MOVING-ABI</p>
                 <p class="signataire-nom">
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
-                <p>Artiste décorateur sérigraphe</p>
+                <p contenteditable="true">Artiste décorateur sérigraphe</p>
 
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
@@ -556,8 +562,8 @@
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
-                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                    <h3 contenteditable="true">ALL ART</h3>
+                    <h2 class="main-title header-wordart-item" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 class="header-sub header-wordart-item" contenteditable="true">ALL ART</h3>
                     <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
                     <p contenteditable="true">Tél : +24382 6222264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                     <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
@@ -627,11 +633,11 @@
 
             <div class="signature-section">
                 <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
-                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="pour-mention" contenteditable="true">Pour DEMPI MOVING-ABI</p>
                 <p class="signataire-nom">
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
-                <p>Artiste décorateur sérigraphe</p>
+                <p contenteditable="true">Artiste décorateur sérigraphe</p>
                 
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
@@ -662,8 +668,8 @@
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
-                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                    <h3 contenteditable="true">ALL ART</h3>
+                    <h2 class="main-title header-wordart-item" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 class="header-sub header-wordart-item" contenteditable="true">ALL ART</h3>
                     <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
                     <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                     <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
@@ -733,11 +739,11 @@
 
             <div class="signature-section">
                 <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-09-30" class="input-inline"></p>
-                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="pour-mention" contenteditable="true">Pour DEMPI MOVING-ABI</p>
                 <p class="signataire-nom">
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
-                <p>Artiste décorateur sérigraphe</p>
+                <p contenteditable="true">Artiste décorateur sérigraphe</p>
 
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
@@ -768,8 +774,8 @@
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
-                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                    <h3 contenteditable="true">ALL ART</h3>
+                    <h2 class="main-title header-wordart-item" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 class="header-sub header-wordart-item" contenteditable="true">ALL ART</h3>
                     <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
                     <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                     <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
@@ -835,11 +841,11 @@
 
             <div class="signature-section">
                 <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2023-02-08" class="input-inline"></p>
-                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="pour-mention" contenteditable="true">Pour DEMPI MOVING-ABI</p>
                 <p class="signataire-nom">
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
-                <p>Artiste décorateur sérigraphe</p>
+                <p contenteditable="true">Artiste décorateur sérigraphe</p>
 
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
@@ -870,8 +876,8 @@
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
-                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                    <h3 contenteditable="true">ALL ART</h3>
+                    <h2 class="main-title header-wordart-item" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 class="header-sub header-wordart-item" contenteditable="true">ALL ART</h3>
                     <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
                     <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                     <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
@@ -909,11 +915,11 @@
 
             <div class="signature-section">
                 <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
-                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="pour-mention" contenteditable="true">Pour DEMPI MOVING-ABI</p>
                 <p class="signataire-nom">
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
-                <p>Artiste décorateur sérigraphe</p>
+                <p contenteditable="true">Artiste décorateur sérigraphe</p>
 
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
