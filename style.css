@@ -309,10 +309,10 @@ body.dark-mode .clear-btn {
     background: transparent;
     border: none;
     color: #2563eb;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: bold;
     cursor: pointer;
-    padding: 4px 2px;
+    padding: 6px 4px;
     text-decoration: underline;
 }
 .auth-subpanel {
@@ -320,7 +320,7 @@ body.dark-mode .clear-btn {
     padding: 12px;
     border-radius: 8px;
     background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
 }
 .auth-subpanel-header {
     display: flex;
@@ -334,7 +334,7 @@ body.dark-mode .clear-btn {
     color: #fff;
     border: none;
     border-radius: 4px;
-    padding: 2px 7px;
+    padding: 3px 8px;
     cursor: pointer;
     font-size: 12px;
 }
@@ -425,7 +425,7 @@ body.dark-mode .clear-btn {
 #side-menu {
     position: fixed; top: 0; left: -320px; width: 300px; max-width: 88vw; height: 100%;
     background: #ffffff; box-shadow: 4px 0 18px rgba(15,23,42,0.25); z-index: 1001;
-    padding: 18px 15px 28px; transition: left 0.3s ease; display: flex; flex-direction: column;
+    padding: 18px 15px 40px; transition: left 0.3s ease; display: flex; flex-direction: column;
     gap: 8px; overflow-y: auto;
 }
 #side-menu.open { left: 0; }
@@ -434,16 +434,16 @@ body.dark-mode .clear-btn {
 #side-menu input, #side-menu select { width: 145px; padding: 4px; font-size: 12px; }
 
 .custom-gradient-panel {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    border: 2px solid #2563eb;
     border-radius: 8px;
-    padding: 8px 10px;
-    display: flex;
+    padding: 10px;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
+    margin: 4px 0;
 }
 .custom-grad-title {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: bold;
     color: #0f172a;
 }
