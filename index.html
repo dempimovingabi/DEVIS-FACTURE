@@ -35,7 +35,7 @@
 
                 <div class="form-group">
                     <label for="login-pin">Code d'accès / Mot de passe</label>
-                    <input type="password" id="login-pin" placeholder="Entrez le code (par défaut : 1234)" required autocomplete="current-password">
+                    <input type="password" id="login-pin" placeholder="Entrez votre mot de passe" required autocomplete="current-password">
                 </div>
 
                 <label class="checkbox-row">
@@ -44,9 +44,57 @@
                 </label>
 
                 <p id="login-error" class="auth-error" style="display:none;"></p>
+                <p id="login-success" class="auth-success" style="display:none;"></p>
 
                 <button type="submit" class="btn-primary-auth">🔐 Se connecter</button>
+
+                <div class="auth-links-row">
+                    <button type="button" class="auth-link-btn" onclick="openAuthModal('forgot')">🔑 Mot de passe oublié</button>
+                    <button type="button" class="auth-link-btn" onclick="openAuthModal('change')">🔄 Changer mot de passe</button>
+                </div>
             </form>
+
+            <!-- PANNEAU MOT DE PASSE OUBLIÉ / CHANGER MOT DE PASSE -->
+            <div id="auth-modal-box" class="auth-subpanel" style="display:none;">
+                <div class="auth-subpanel-header">
+                    <strong id="auth-subpanel-title">Gestion du mot de passe</strong>
+                    <button type="button" class="auth-close-mini" onclick="closeAuthModal()">✕</button>
+                </div>
+
+                <!-- Mode Mot de passe oublié -->
+                <div id="forgot-password-panel" style="display:none;">
+                    <p class="auth-help-text">
+                        Réinitialisez votre accès en définissant un nouveau mot de passe ou en rétablissant le code par défaut (<strong>1234</strong>).
+                    </p>
+                    <div class="form-group">
+                        <label for="reset-new-pin">Nouveau mot de passe</label>
+                        <input type="password" id="reset-new-pin" placeholder="Nouveau code (ex: 2026)">
+                    </div>
+                    <div class="auth-subpanel-actions">
+                        <button type="button" class="btn-secondary-auth" onclick="confirmForgotPassword(false)">💾 Enregistrer ce code</button>
+                        <button type="button" class="btn-outline-auth" onclick="confirmForgotPassword(true)">↩️ Réinitialiser (1234)</button>
+                    </div>
+                </div>
+
+                <!-- Mode Changer mot de passe -->
+                <div id="change-password-panel" style="display:none;">
+                    <div class="form-group">
+                        <label for="current-pin-input">Mot de passe actuel</label>
+                        <input type="password" id="current-pin-input" placeholder="Code actuel">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-pin-input">Nouveau mot de passe</label>
+                        <input type="password" id="new-pin-input" placeholder="Nouveau code">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-pin-input">Confirmer le nouveau mot de passe</label>
+                        <input type="password" id="confirm-pin-input" placeholder="Répétez le nouveau code">
+                    </div>
+                    <button type="button" class="btn-secondary-auth" onclick="confirmChangePassword()">✅ Valider le changement</button>
+                </div>
+
+                <p id="subpanel-feedback" class="auth-subpanel-msg" style="display:none;"></p>
+            </div>
 
             <div class="auth-footer-note">
                 Agence de Publicité • Kananga, RDC
@@ -81,6 +129,10 @@
                     <div class="menu-user-role">Session active</div>
                 </div>
                 <button type="button" class="btn-logout-mini" onclick="logoutApp()" title="Déconnexion">🚪 Déconnexion</button>
+            </div>
+
+            <div class="menu-swipe-hint">
+                👆 Glissez gauche ↔ droite pour ouvrir/fermer ou revenir en arrière
             </div>
 
             <button type="button" class="btn-secondary-action" onclick="goBack()">← Retour</button>
@@ -130,8 +182,9 @@
                 <label><input type="checkbox" id="header-italic" onchange="updateHeaderStyle()"> Italique</label>
             </div>
             <label>WordArt / Dégradé :
-                <select id="header-wordart" onchange="updateHeaderStyle()">
+                <select id="header-wordart" onchange="toggleCustomGradientBox(); updateHeaderStyle();">
                     <option value="none">Normal (Couleur unie)</option>
+                    <option value="wa-grad-custom">🎨 Personnaliser (Mes couleurs)</option>
                     <option value="wa-grad-rainbow">1. Dégradé Arc-en-ciel & Ombre</option>
                     <option value="wa-grad-aurora">2. Dégradé Aurore (Rose / Or / Bleu)</option>
                     <option value="wa-grad-ocean">3. Dégradé Océan & Émeraude</option>
@@ -143,6 +196,24 @@
                     <option value="wa-shadow">Ombre</option>
                 </select>
             </label>
+
+            <!-- Bloc Personnalisation manuelle des couleurs de dégradé -->
+            <div id="custom-gradient-box" class="custom-gradient-panel" style="display:none;">
+                <div class="custom-grad-title">🎨 Mes couleurs de dégradé</div>
+                <label>Couleur 1 : <input type="color" id="grad-c1" value="#7e22ce" oninput="updateHeaderStyle()"></label>
+                <label>Couleur 2 : <input type="color" id="grad-c2" value="#2563eb" oninput="updateHeaderStyle()"></label>
+                <label>Couleur 3 : <input type="color" id="grad-c3" value="#16a34a" oninput="updateHeaderStyle()"></label>
+                <label>Couleur 4 : <input type="color" id="grad-c4" value="#f97316" oninput="updateHeaderStyle()"></label>
+                <label>Angle :
+                    <select id="grad-angle" onchange="updateHeaderStyle()">
+                        <option value="90deg">Horizontal (→)</option>
+                        <option value="0deg">Vertical (↑)</option>
+                        <option value="45deg">Diagonal (↗)</option>
+                        <option value="135deg">Diagonal inverse (↘)</option>
+                    </select>
+                </label>
+                <label><input type="checkbox" id="grad-shadow" checked onchange="updateHeaderStyle()"> Ombre portée</label>
+            </div>
 
             <hr>
             <h4>Style du Tableau</h4>
