@@ -11,6 +11,34 @@ function switchTab(tab, btnElement) {
     toggleMenu();
 }
 
+// --- APERÇU & OPTIONS D'IMPRESSION ---
+function openPrintPreview() {
+    const panel = document.getElementById('print-options-panel');
+    panel.classList.add('visible');
+    applyPrintOptions();
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closePrintPreview() {
+    document.getElementById('print-options-panel').classList.remove('visible');
+}
+
+function applyPrintOptions() {
+    const fontFamily = document.getElementById('print-font-family').value;
+    const fontSize = document.getElementById('print-font-size').value + 'px';
+    document.documentElement.style.setProperty('--doc-font', fontFamily);
+    document.documentElement.style.setProperty('--doc-font-size', fontSize);
+}
+
+function triggerActualPrint() {
+    applyPrintOptions();
+    window.print();
+}
+
+window.addEventListener('beforeprint', () => {
+    applyPrintOptions();
+});
+
 // --- PERSONNALISATION ENTETE ---
 function updateHeaderStyle() {
     const font = document.getElementById('header-font').value;
@@ -72,19 +100,42 @@ function applyCellColor() {
     });
 }
 
-// --- IMPORTATION D'IMAGES ---
+// --- IMPORTATION D'IMAGES & SCEAU PAYÉ CASH ---
 function previewImage(input, imgId) {
     if (input.files && input.files[0]) {
         const reader = new FileReader();
         reader.onload = function (e) {
             const img = document.getElementById(imgId);
             img.src = e.target.result;
-            if (imgId === 'img-sceau') {
-                img.style.display = 'block';
-                document.getElementById('stamp-placeholder').style.display = 'none';
+            img.style.display = 'block';
+
+            const placeholderMap = {
+                'img-sceau-devis': 'placeholder-sceau-devis',
+                'img-sceau-livraison': 'placeholder-sceau-livraison',
+                'img-sceau-facture': 'placeholder-sceau-facture',
+                'img-cash-devis': 'placeholder-cash-devis',
+                'img-cash-livraison': 'placeholder-cash-livraison',
+                'img-cash-facture': 'placeholder-cash-facture'
+            };
+            if (placeholderMap[imgId]) {
+                const ph = document.getElementById(placeholderMap[imgId]);
+                if (ph) ph.style.display = 'none';
             }
         };
         reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function toggleCashBadge(moduleName) {
+    const badge = document.getElementById(`badge-cash-${moduleName}`);
+    const ph = document.getElementById(`placeholder-cash-${moduleName}`);
+    if (!badge) return;
+    const isVisible = badge.style.display !== 'none';
+    badge.style.display = isVisible ? 'none' : 'block';
+    if (ph && !isVisible) ph.style.display = 'none';
+    else if (ph && isVisible) {
+        const img = document.getElementById(`img-cash-${moduleName}`);
+        if (!img || !img.src || img.style.display === 'none') ph.style.display = 'block';
     }
 }
 
@@ -114,7 +165,7 @@ function renderTable(type) {
             tr.innerHTML = `
                 <td>${index + 1}</td>
                 <td><input type="number" value="${item.qte}" onchange="updateLine('devis', ${index}, 'qte', this.value)" style="width:50px; text-align:center;"></td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('devis', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
+                <td><input type="text" value="${item.lib}" onchange="updateLine('devis', ${index}, 'lib', this.value)" style="width:100%; min-width:120px; border:none; background:transparent;"></td>
                 <td><input type="number" value="${item.pu}" onchange="updateLine('devis', ${index}, 'pu', this.value)" style="width:60px; text-align:center;"></td>
                 <td class="pt-cell">${(item.qte * item.pu).toFixed(2)}</td>
                 <td class="no-print"><button class="btn-del" onclick="deleteLine('devis', ${index})">X</button></td>
@@ -126,10 +177,10 @@ function renderTable(type) {
         livraisonData.forEach((item, index) => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><input type="number" value="${item.qte}" onchange="updateLine('livraison', ${index}, 'qte', this.value)" style="width:60px; text-align:center;"></td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('livraison', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
-                <td><input type="number" value="${item.livree}" onchange="updateLine('livraison', ${index}, 'livree', this.value)" style="width:65px; text-align:center;"></td>
-                <td><input type="number" value="${item.commandee}" onchange="updateLine('livraison', ${index}, 'commandee', this.value)" style="width:65px; text-align:center;"></td>
+                <td><input type="number" value="${item.qte}" onchange="updateLine('livraison', ${index}, 'qte', this.value)" style="width:55px; text-align:center;"></td>
+                <td><input type="text" value="${item.lib}" onchange="updateLine('livraison', ${index}, 'lib', this.value)" style="width:100%; min-width:130px; border:none; background:transparent;"></td>
+                <td><input type="number" value="${item.livree}" onchange="updateLine('livraison', ${index}, 'livree', this.value)" style="width:55px; text-align:center;"></td>
+                <td><input type="number" value="${item.commandee}" onchange="updateLine('livraison', ${index}, 'commandee', this.value)" style="width:55px; text-align:center;"></td>
                 <td class="no-print"><button class="btn-del" onclick="deleteLine('livraison', ${index})">X</button></td>
             `;
             tbody.appendChild(tr);
@@ -139,7 +190,7 @@ function renderTable(type) {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${index + 1}</td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('facture', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
+                <td><input type="text" value="${item.lib}" onchange="updateLine('facture', ${index}, 'lib', this.value)" style="width:100%; min-width:120px; border:none; background:transparent;"></td>
                 <td><input type="text" value="${item.unite}" onchange="updateLine('facture', ${index}, 'unite', this.value)" style="width:45px; border:none; text-align:center; background:transparent;"></td>
                 <td><input type="number" value="${item.qte}" onchange="updateLine('facture', ${index}, 'qte', this.value)" style="width:50px; text-align:center;"></td>
                 <td><input type="number" value="${item.pu}" onchange="updateLine('facture', ${index}, 'pu', this.value)" style="width:60px; text-align:center;"></td>
