@@ -1,29 +1,38 @@
 * { box-sizing: border-box; font-family: 'Times New Roman', Times, serif; }
-body { background: #f0f0f0; margin: 0; padding: 20px; padding-top: 60px; }
+
+/* Fond d'écran élégant et professionnel */
+body {
+    background: radial-gradient(circle at top left, #e2e8f0 0%, #cbd5e1 45%, #94a3b8 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    padding-top: 60px;
+}
 
 /* Menu Hamburger */
 #hamburger {
-    position: fixed; top: 10px; left: 10px; font-size: 28px; cursor: pointer; 
-    background: #fff; padding: 5px 12px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 1000;
+    position: fixed; top: 12px; left: 12px; font-size: 26px; cursor: pointer;
+    background: #1e293b; color: #fff; padding: 6px 13px; border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25); z-index: 1000;
 }
 #side-menu {
-    position: fixed; top: 0; left: -320px; width: 300px; height: 100%; background: #fff;
-    box-shadow: 2px 0 10px rgba(0,0,0,0.2); z-index: 999; padding: 60px 15px 20px;
+    position: fixed; top: 0; left: -320px; width: 300px; height: 100%; background: #ffffff;
+    box-shadow: 4px 0 18px rgba(15,23,42,0.25); z-index: 999; padding: 65px 15px 25px;
     transition: left 0.3s ease; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
 }
 #side-menu.open { left: 0; }
-#side-menu h3, #side-menu h4 { margin: 5px 0; font-size: 16px; color: #333; }
+#side-menu h3, #side-menu h4 { margin: 5px 0; font-size: 16px; color: #1e293b; }
 #side-menu label { font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
 #side-menu input, #side-menu select { width: 140px; padding: 4px; font-size: 13px; }
 
-.tab-btn, .btn-action { padding: 8px; font-size: 14px; cursor: pointer; background: #eee; border: 1px solid #ccc; border-radius: 5px; text-align: left; width: 100%; }
-.tab-btn.active { background: #333; color: #fff; }
-.btn-action { background: #4CAF50; color: white; border: none; text-align: center; font-weight: bold; margin-top: 5px; }
+.tab-btn, .btn-action { padding: 9px 10px; font-size: 14px; cursor: pointer; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 6px; text-align: left; width: 100%; font-weight: 500; }
+.tab-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+.btn-action { background: #16a34a; color: white; border: none; text-align: center; font-weight: bold; margin-top: 5px; }
 
 /* Document A4 */
 .document-container { 
     display: none; background: #fff; width: 100%; max-width: 21cm; min-height: 29.7cm; margin: 0 auto; padding: 1cm; 
-    box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+    box-shadow: 0 12px 30px rgba(15,23,42,0.22); border-radius: 4px;
 }
 .document-container.active { display: block; }
 
@@ -34,9 +43,12 @@ body { background: #f0f0f0; margin: 0; padding: 20px; padding-top: 60px; }
 .file-input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .entete-centre { flex: 1; padding: 0 10px; }
 .entete-centre h1 { font-size: 16px; margin: 0; font-style: italic; }
-.entete-centre h2 { font-size: 26px; margin: 5px 0; color: #333; letter-spacing: 2px; transition: all 0.3s; }
-.entete-centre h3 { font-size: 18px; margin: 0; color: #666; letter-spacing: 5px; }
+.entete-centre h2 { font-size: 26px; margin: 5px 0; color: #1e293b; letter-spacing: 2px; font-weight: bold; transition: all 0.3s; }
+.entete-centre h3 { font-size: 18px; margin: 0; color: #475569; letter-spacing: 5px; }
 .entete-centre p { font-size: 10px; margin: 2px 0; }
+
+.input-inline { border: none; border-bottom: 1px dashed #64748b; background: transparent; font-size: inherit; }
+.input-full { width: 100%; border: none; border-bottom: 1px dashed #64748b; background: transparent; font-size: inherit; padding: 2px 0; }
 
 /* Rendre les textes modifiables interactifs */
 [contenteditable="true"] { outline: none; transition: background 0.2s; border-radius: 3px; }
@@ -57,9 +69,11 @@ hr { border: 1px solid #000; margin: 15px 0; }
 .custom-table th, .custom-table td { border: 1px solid #000; padding: 6px; text-align: center; }
 .custom-table th { background: #f9f9f9; }
 .custom-table tbody tr td:nth-child(3) { text-align: left; }
+.livraison-table tbody tr td:nth-child(2) { text-align: left; }
 .custom-table td.selected-cell { outline: 2px solid blue; background-color: rgba(0,0,255,0.1); }
-.btn-add { margin-top: 5px; padding: 5px 10px; cursor: pointer; }
+.btn-add { margin-top: 8px; padding: 6px 12px; cursor: pointer; background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 4px; }
 .btn-del { background: #ff4d4d; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 3px; }
+.clear-btn { display: block; margin: 4px auto 0; padding: 3px 10px; font-size: 12px; cursor: pointer; }
 
 /* Totaux */
 .totaux-section { display: flex; justify-content: flex-end; margin-top: 10px; }
@@ -72,15 +86,17 @@ hr { border: 1px solid #000; margin: 15px 0; }
 /* Signatures et Sceau */
 .signature-section { position: relative; }
 .canvas-container { position: relative; display: inline-block; }
-.signature-pad { border: 1px dashed #999; background: #fff; touch-action: none; cursor: crosshair; display: block; width: 300px; height: 120px; }
+.signature-pad { border: 1px dashed #999; background: #fff; touch-action: none; cursor: crosshair; display: block; width: 260px; height: 110px; }
+#module-devis .signature-pad, #module-facture .signature-pad { width: 300px; height: 120px; }
 .stamp-area { width: 120px; height: 120px; border: 1px dashed #999; display: flex; justify-content: center; align-items: center; text-align: center; cursor: pointer; position: relative; }
 .stamp-area img { position: absolute; width: 100%; height: 100%; object-fit: contain; opacity: 0.8; }
 #stamp-placeholder { font-size: 11px; color: #888; }
 
 @media print {
-    body { background: #fff; padding: 0; }
+    body { background: #fff !important; padding: 0 !important; min-height: auto; }
     .no-print { display: none !important; }
-    .document-container { box-shadow: none; width: 100%; padding: 0; margin: 0; min-height: auto; }
-    .signature-pad, .stamp-area { border: none; }
+    .document-container { box-shadow: none !important; border-radius: 0; width: 100%; padding: 0; margin: 0; min-height: auto; }
+    .input-inline, .input-full { border: none !important; }
+    .signature-pad, .stamp-area { border: none !important; }
     [contenteditable="true"]:hover, [contenteditable="true"]:focus { background-color: transparent; }
 }
