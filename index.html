@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DEMPI MOVING-ABI - Devis, Bon de Livraison & Facture</title>
+    <title>DEMPI MOVING-ABI - Devis, Livraison, Factures & Planning</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icons/icon-192x192.png">
@@ -19,7 +19,11 @@
         <h3>Navigation</h3>
         <button class="tab-btn active" onclick="switchTab('devis', this)">📄 Module Devis</button>
         <button class="tab-btn" onclick="switchTab('livraison', this)">📦 Bon de Livraison</button>
+        <button class="tab-btn" onclick="switchTab('facture-proforma', this)">📋 Facture Proforma</button>
         <button class="tab-btn" onclick="switchTab('facture', this)">🧾 Module Facture</button>
+        <button class="tab-btn" onclick="switchTab('facture-ajout', this)">➕ Facture Ajout</button>
+        <button class="tab-btn" onclick="switchTab('facture-solde', this)">💳 Facture Solde</button>
+        <button class="tab-btn" onclick="switchTab('planning', this)">🗓️ Planning des Travaux</button>
         <button class="btn-action" onclick="openPrintPreview()">🖨️ Aperçu / PDF</button>
         
         <hr>
@@ -175,7 +179,6 @@
 
         <p class="montant-lettres"><em>Nous disons : <span id="dev-lettres"></span></em></p>
 
-        <!-- SIGNATURE SUPERPOSÉE SUR LE SCEAU DE LA MAISON -->
         <div class="signature-section">
             <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
             <p class="signataire-nom">
@@ -184,7 +187,7 @@
             <div class="signature-overlay-wrapper">
                 <div class="signature-stamp-stack">
                     <img id="img-sceau-devis" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-devis">Sceau maison + Signature<br>(importez le sceau ci-dessous puis signez)</span>
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-devis">Sceau maison + Signature</span>
                     <canvas id="canvas-devis" class="signature-pad-transparent" width="280" height="140"></canvas>
                 </div>
                 <div class="no-print signature-controls-bar">
@@ -208,8 +211,8 @@
                 <h1 contenteditable="true">Agence de Publicité</h1>
                 <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
                 <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire TMB : 00017-23000-32523250001-32</p>
-                <p contenteditable="true">Tél : +24382 003 93 44 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                 <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet), panneau de visibilité, menuiserie, maçonnerie, sonorisation, location (écran géant, fanfare…)</em></p>
             </div>
             <div class="logo-box">
@@ -267,7 +270,7 @@
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
                         <img id="img-sceau-livraison" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-livraison">Sceau maison + Signature<br>(importez le sceau puis signez)</span>
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-livraison">Sceau maison + Signature</span>
                         <canvas id="canvas-livraison-envoi" class="signature-pad-transparent" width="260" height="130"></canvas>
                     </div>
                     <div class="no-print signature-controls-bar">
@@ -276,6 +279,108 @@
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-livraison-envoi')">Effacer</button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE FACTURE PROFORMA -->
+    <div id="module-facture-proforma" class="document-container">
+        <header class="entete">
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fp')">
+                <img id="img-gauche-fp" src="icons/icon-192x192.png" alt="Logo Gauche">
+            </div>
+            <div class="entete-centre header-target">
+                <h1 contenteditable="true">Agence de Publicité</h1>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                <h3 contenteditable="true">ALL ART</h3>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+            </div>
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fp')">
+                <img id="img-droite-fp" src="icons/icon-192x192.png" alt="Logo Droite">
+            </div>
+        </header>
+
+        <hr>
+
+        <div class="titre-section">
+            <h3>FACTURE PROFORMA N°<input type="text" value="923/P" class="input-inline" style="width: 75px;"></h3>
+            <h3>Kananga, le <input type="date" value="2022-10-01" class="input-inline"></h3>
+        </div>
+
+        <div class="travail-section">
+            <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
+        </div>
+
+        <div class="table-responsive">
+            <table id="table-facture-proforma" class="custom-table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Désignation</th>
+                        <th>unité</th>
+                        <th>Qté</th>
+                        <th>Ajout P.U en <select id="devise-facture-proforma" onchange="changeDevise('facture-proforma')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                        <th>P.T en <span class="symbole-devise">$</span></th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-facture-proforma"></tbody>
+            </table>
+        </div>
+        <button class="no-print btn-add" onclick="ajouterLigne('facture-proforma')">+ Ajouter une ligne</button>
+
+        <div class="totaux-facture-stack">
+            <table class="table-totaux">
+                <tr><td>Sous-total</td><td id="fp-sous-total">0</td></tr>
+                <tr>
+                    <td>Main d'œuvre (%) <input type="number" id="fp-main-oeuvre-pct" value="10" style="width: 50px;" oninput="calculerTotaux('facture-proforma')"> %</td>
+                    <td><input type="number" id="fp-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
+                </tr>
+                <tr class="row-total-global">
+                    <td><strong>TOTAL A PAYER</strong></td>
+                    <td><strong id="fp-global">0</strong></td>
+                </tr>
+            </table>
+
+            <div class="cash-under-amount-row">
+                <div class="cash-corner-box">
+                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fp').click()" title="Cliquer pour importer le sceau Payé Cash">
+                        <input type="file" id="file-cash-fp" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fp')">
+                        <img id="img-cash-fp" src="" alt="Sceau Payé Cash" style="display:none;">
+                        <div id="badge-cash-fp" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                        <span class="no-print stamp-placeholder" id="placeholder-cash-fp">Sceau "Payé Cash"<br>(importer)</span>
+                    </div>
+                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fp')">Tampon "PAYÉ CASH"</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="montant-lettres"><em>Nous disons : <span id="fp-lettres"></span></em></p>
+
+        <div class="signature-section">
+            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
+            <p>Pour DEMPI MOVING-ABI</p>
+            <p class="signataire-nom">
+                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+            </p>
+            <p>Artiste décorateur sérigraphe</p>
+
+            <div class="signature-overlay-wrapper">
+                <div class="signature-stamp-stack">
+                    <img id="img-sceau-fp" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fp">Sceau maison + Signature</span>
+                    <canvas id="canvas-facture-proforma" class="signature-pad-transparent" width="280" height="140"></canvas>
+                </div>
+                <div class="no-print signature-controls-bar">
+                    <input type="file" id="file-sceau-fp" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fp')">
+                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fp').click()">📎 Sceau maison</button>
+                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-proforma')">Effacer</button>
                 </div>
             </div>
         </div>
@@ -292,8 +397,8 @@
                 <h1 contenteditable="true">Agence de Publicité</h1>
                 <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
                 <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">Tél : +24382 6222264 - +24397 628 69 29 &nbsp;|&nbsp; N° Compte FBNBank : 30130141854-11</p>
-                <p contenteditable="true">Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                <p contenteditable="true">Tél : +24382 6222264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
                 <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
             </div>
             <div class="logo-box">
@@ -331,7 +436,6 @@
         </div>
         <button class="no-print btn-add" onclick="ajouterLigne('facture')">+ Ajouter une ligne</button>
 
-        <!-- TOTAUX + SCEAU PAYÉ CASH ALIGNÉ SOUS LE MONTANT "TOTAL A PAYER" -->
         <div class="totaux-facture-stack">
             <table class="table-totaux">
                 <tr><td>Sous-total</td><td id="fact-sous-total">0</td></tr>
@@ -360,7 +464,6 @@
 
         <p class="montant-lettres"><em>Nous disons : <span id="fact-lettres"></span></em></p>
 
-        <!-- SIGNATURE SUPERPOSÉE SUR LE SCEAU DE LA MAISON -->
         <div class="signature-section">
             <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
             <p>Pour DEMPI MOVING-ABI</p>
@@ -372,7 +475,7 @@
             <div class="signature-overlay-wrapper">
                 <div class="signature-stamp-stack">
                     <img id="img-sceau-facture" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-facture">Sceau maison + Signature<br>(importez le sceau ci-dessous puis signez)</span>
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-facture">Sceau maison + Signature</span>
                     <canvas id="canvas-facture" class="signature-pad-transparent" width="280" height="140"></canvas>
                 </div>
                 <div class="no-print signature-controls-bar">
@@ -380,6 +483,276 @@
                     <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-facture').click()">📎 Sceau maison</button>
                     <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                     <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE FACTURE AJOUT (Disposition inspirée de FACTURE AJOUT FBNBANK) -->
+    <div id="module-facture-ajout" class="document-container">
+        <header class="entete">
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fa')">
+                <img id="img-gauche-fa" src="icons/icon-192x192.png" alt="Logo Gauche">
+            </div>
+            <div class="entete-centre header-target">
+                <h1 contenteditable="true">Agence de Publicité</h1>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                <h3 contenteditable="true">ALL ART</h3>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+            </div>
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fa')">
+                <img id="img-droite-fa" src="icons/icon-192x192.png" alt="Logo Droite">
+            </div>
+        </header>
+
+        <hr>
+
+        <div class="titre-section">
+            <h3>FACTURE AJOUT N°<input type="text" value="919" class="input-inline" style="width: 75px;"></h3>
+            <h3>Kananga, le <input type="date" value="2022-09-30" class="input-inline"></h3>
+        </div>
+
+        <div class="travail-section">
+            <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
+        </div>
+
+        <div class="table-responsive">
+            <table id="table-facture-ajout" class="custom-table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Désignation</th>
+                        <th>unité</th>
+                        <th>Qté</th>
+                        <th>Ajout P.U en <select id="devise-facture-ajout" onchange="changeDevise('facture-ajout')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                        <th>P.T en <span class="symbole-devise">$</span></th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-facture-ajout"></tbody>
+            </table>
+        </div>
+        <button class="no-print btn-add" onclick="ajouterLigne('facture-ajout')">+ Ajouter une ligne</button>
+
+        <div class="totaux-facture-stack">
+            <table class="table-totaux">
+                <tr><td>Sous-total</td><td id="fa-sous-total">0</td></tr>
+                <tr>
+                    <td>Main d'œuvre (%) <input type="number" id="fa-main-oeuvre-pct" value="0" style="width: 50px;" oninput="calculerTotaux('facture-ajout')"> %</td>
+                    <td><input type="number" id="fa-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
+                </tr>
+                <tr class="row-total-global">
+                    <td><strong>TOTAL A PAYER</strong></td>
+                    <td><strong id="fa-global">0</strong></td>
+                </tr>
+            </table>
+
+            <div class="cash-under-amount-row">
+                <div class="cash-corner-box">
+                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fa').click()" title="Cliquer pour importer le sceau Payé Cash">
+                        <input type="file" id="file-cash-fa" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fa')">
+                        <img id="img-cash-fa" src="" alt="Sceau Payé Cash" style="display:none;">
+                        <div id="badge-cash-fa" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                        <span class="no-print stamp-placeholder" id="placeholder-cash-fa">Sceau "Payé Cash"<br>(importer)</span>
+                    </div>
+                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fa')">Tampon "PAYÉ CASH"</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="montant-lettres"><em>Nous disons : <span id="fa-lettres"></span></em></p>
+
+        <div class="signature-section">
+            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-09-30" class="input-inline"></p>
+            <p>Pour DEMPI MOVING-ABI</p>
+            <p class="signataire-nom">
+                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+            </p>
+            <p>Artiste décorateur sérigraphe</p>
+
+            <div class="signature-overlay-wrapper">
+                <div class="signature-stamp-stack">
+                    <img id="img-sceau-fa" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fa">Sceau maison + Signature</span>
+                    <canvas id="canvas-facture-ajout" class="signature-pad-transparent" width="280" height="140"></canvas>
+                </div>
+                <div class="no-print signature-controls-bar">
+                    <input type="file" id="file-sceau-fa" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fa')">
+                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fa').click()">📎 Sceau maison</button>
+                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-ajout')">Effacer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE FACTURE SOLDE (Disposition inspirée de FACTURE SOLDE FBNBANK) -->
+    <div id="module-facture-solde" class="document-container">
+        <header class="entete">
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fs')">
+                <img id="img-gauche-fs" src="icons/icon-192x192.png" alt="Logo Gauche">
+            </div>
+            <div class="entete-centre header-target">
+                <h1 contenteditable="true">Agence de Publicité</h1>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                <h3 contenteditable="true">ALL ART</h3>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+            </div>
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fs')">
+                <img id="img-droite-fs" src="icons/icon-192x192.png" alt="Logo Droite">
+            </div>
+        </header>
+
+        <hr>
+
+        <div class="titre-section">
+            <h3>FACTURE SOLDE N°<input type="text" value="200/2023" class="input-inline" style="width: 85px;"></h3>
+            <h3>Kananga, le <input type="date" value="2023-02-08" class="input-inline"></h3>
+        </div>
+
+        <div class="travail-section">
+            <p><strong>Objet :</strong> <input type="text" value="Solde travaux de peinture" class="input-inline" style="width: 240px;"></p>
+            <p><strong>Client :</strong> <input type="text" value="FBNBank" class="input-inline" style="width: 220px;"></p>
+        </div>
+
+        <div class="table-responsive">
+            <table id="table-facture-solde" class="custom-table solde-table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Libellé</th>
+                        <th>Quantité</th>
+                        <th>P.U en <select id="devise-facture-solde" onchange="changeDevise('facture-solde')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                        <th>P.T en <span class="symbole-devise">$</span></th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-facture-solde"></tbody>
+            </table>
+        </div>
+        <button class="no-print btn-add" onclick="ajouterLigne('facture-solde')">+ Ajouter une ligne</button>
+
+        <div class="totaux-facture-stack">
+            <table class="table-totaux">
+                <tr class="row-total-global">
+                    <td><strong>TOTAL A PAYER</strong></td>
+                    <td><strong id="fs-global">0</strong></td>
+                </tr>
+            </table>
+
+            <div class="cash-under-amount-row">
+                <div class="cash-corner-box">
+                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fs').click()" title="Cliquer pour importer le sceau Payé Cash">
+                        <input type="file" id="file-cash-fs" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fs')">
+                        <img id="img-cash-fs" src="" alt="Sceau Payé Cash" style="display:none;">
+                        <div id="badge-cash-fs" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                        <span class="no-print stamp-placeholder" id="placeholder-cash-fs">Sceau "Payé Cash"<br>(importer)</span>
+                    </div>
+                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fs')">Tampon "PAYÉ CASH"</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="montant-lettres"><em>Nous disons : <span id="fs-lettres"></span></em></p>
+        <p class="mode-paiement"><strong>Mode de payement :</strong> <input type="text" value="Par virement bancaire dans notre compte situé à la FBNbank agence de Kananga, n°30130141854-11" class="input-full"></p>
+
+        <div class="signature-section">
+            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2023-02-08" class="input-inline"></p>
+            <p>Pour DEMPI MOVING-ABI</p>
+            <p class="signataire-nom">
+                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+            </p>
+            <p>Artiste décorateur sérigraphe</p>
+
+            <div class="signature-overlay-wrapper">
+                <div class="signature-stamp-stack">
+                    <img id="img-sceau-fs" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fs">Sceau maison + Signature</span>
+                    <canvas id="canvas-facture-solde" class="signature-pad-transparent" width="280" height="140"></canvas>
+                </div>
+                <div class="no-print signature-controls-bar">
+                    <input type="file" id="file-sceau-fs" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fs')">
+                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fs').click()">📎 Sceau maison</button>
+                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-solde')">Effacer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE PLANNING DES TRAVAUX -->
+    <div id="module-planning" class="document-container">
+        <header class="entete">
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-pl')">
+                <img id="img-gauche-pl" src="icons/icon-192x192.png" alt="Logo Gauche">
+            </div>
+            <div class="entete-centre header-target">
+                <h1 contenteditable="true">Agence de Publicité</h1>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                <h3 contenteditable="true">ALL ART</h3>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+            </div>
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-pl')">
+                <img id="img-droite-pl" src="icons/icon-192x192.png" alt="Logo Droite">
+            </div>
+        </header>
+
+        <hr>
+
+        <div class="planning-body">
+            <h3 class="planning-titre-centre">PLANNING DES TRAVAUX</h3>
+            <p contenteditable="true" class="planning-intro">
+                Vu que le travail sera effectué de sorte à ne pas entraver le fonctionnement normal de l'Agence, voici notre planning :
+            </p>
+
+            <h4>1. PLANNING DETAILLE (JOURNALIER) D'EXECUTION DES TRAVAUX</h4>
+            <p contenteditable="true">
+                Les travaux de l'extérieur comme (façade principal de l'Agence, clôture, latrines, dépôt et guérite garde) : de l'ouverture jusqu'à la fermeture de nos travaux, au cas où il n'y a pas les activités de paie des fonctionnaires.
+            </p>
+            <p contenteditable="true">
+                Les travaux de l'intérieur : de la fermeture des activités de l'Agence jusqu'à la fermeture de nos travaux. De 15H00' à 18H00', soit 1 bureau pour ses heures.
+            </p>
+
+            <h4>2. DEBUT DES ACTIVITES</h4>
+            <p contenteditable="true">
+                Les travaux commencent ce lundi 03 au 17 octobre 2022.
+            </p>
+            <p contenteditable="true">
+                La durée de tous les travaux sera de 14 jours.
+            </p>
+        </div>
+
+        <div class="signature-section">
+            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
+            <p>Pour DEMPI MOVING-ABI</p>
+            <p class="signataire-nom">
+                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+            </p>
+            <p>Artiste décorateur sérigraphe</p>
+
+            <div class="signature-overlay-wrapper">
+                <div class="signature-stamp-stack">
+                    <img id="img-sceau-pl" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-pl">Sceau maison + Signature</span>
+                    <canvas id="canvas-planning" class="signature-pad-transparent" width="280" height="140"></canvas>
+                </div>
+                <div class="no-print signature-controls-bar">
+                    <input type="file" id="file-sceau-pl" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-pl')">
+                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-pl').click()">📎 Sceau maison</button>
+                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-planning')">Effacer</button>
                 </div>
             </div>
         </div>
