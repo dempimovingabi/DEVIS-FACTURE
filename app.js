@@ -59,23 +59,26 @@ function openAuthModal(mode) {
     const changePanel = document.getElementById('change-password-panel');
     const feedback = document.getElementById('subpanel-feedback');
 
-    feedback.style.display = 'none';
+    if (!box) return;
+    if (feedback) feedback.style.display = 'none';
     box.style.display = 'block';
 
     if (mode === 'forgot') {
-        title.innerText = '🔑 Mot de passe oublié';
-        forgotPanel.style.display = 'block';
-        changePanel.style.display = 'none';
+        if (title) title.innerText = '🔑 Mot de passe oublié';
+        if (forgotPanel) forgotPanel.style.display = 'block';
+        if (changePanel) changePanel.style.display = 'none';
     } else {
-        title.innerText = '🔄 Changer mot de passe';
-        forgotPanel.style.display = 'none';
-        changePanel.style.display = 'block';
+        if (title) title.innerText = '🔄 Changer mot de passe';
+        if (forgotPanel) forgotPanel.style.display = 'none';
+        if (changePanel) changePanel.style.display = 'block';
     }
 }
 
 function closeAuthModal() {
-    document.getElementById('auth-modal-box').style.display = 'none';
-    document.getElementById('subpanel-feedback').style.display = 'none';
+    const box = document.getElementById('auth-modal-box');
+    const feedback = document.getElementById('subpanel-feedback');
+    if (box) box.style.display = 'none';
+    if (feedback) feedback.style.display = 'none';
 }
 
 function confirmForgotPassword(resetToDefault) {
@@ -86,29 +89,39 @@ function confirmForgotPassword(resetToDefault) {
     if (resetToDefault) {
         setStoredPassword(DEFAULT_ACCESS_CODE);
         document.getElementById('login-pin').value = DEFAULT_ACCESS_CODE;
-        feedback.innerText = `Code réinitialisé par défaut : ${DEFAULT_ACCESS_CODE}`;
-        feedback.style.display = 'block';
-        successBanner.innerText = `Mot de passe réinitialisé (${DEFAULT_ACCESS_CODE}).`;
-        successBanner.style.display = 'block';
-        errorBanner.style.display = 'none';
+        if (feedback) {
+            feedback.innerText = `Code réinitialisé par défaut : ${DEFAULT_ACCESS_CODE}`;
+            feedback.style.display = 'block';
+        }
+        if (successBanner) {
+            successBanner.innerText = `Mot de passe réinitialisé (${DEFAULT_ACCESS_CODE}).`;
+            successBanner.style.display = 'block';
+        }
+        if (errorBanner) errorBanner.style.display = 'none';
         return;
     }
 
     const newPin = document.getElementById('reset-new-pin').value.trim();
     if (!newPin || newPin.length < 3) {
-        feedback.innerText = "Entrez au moins 3 caractères pour le nouveau mot de passe.";
-        feedback.style.display = 'block';
+        if (feedback) {
+            feedback.innerText = "Entrez au moins 3 caractères pour le nouveau mot de passe.";
+            feedback.style.display = 'block';
+        }
         return;
     }
 
     setStoredPassword(newPin);
     document.getElementById('reset-new-pin').value = '';
     document.getElementById('login-pin').value = newPin;
-    feedback.innerText = "Nouveau mot de passe enregistré ! Vous pouvez vous connecter.";
-    feedback.style.display = 'block';
-    successBanner.innerText = "Mot de passe mis à jour avec succès.";
-    successBanner.style.display = 'block';
-    errorBanner.style.display = 'none';
+    if (feedback) {
+        feedback.innerText = "Nouveau mot de passe enregistré ! Cliquez sur Se connecter.";
+        feedback.style.display = 'block';
+    }
+    if (successBanner) {
+        successBanner.innerText = "Nouveau mot de passe enregistré avec succès.";
+        successBanner.style.display = 'block';
+    }
+    if (errorBanner) errorBanner.style.display = 'none';
 }
 
 function confirmChangePassword() {
@@ -121,18 +134,24 @@ function confirmChangePassword() {
 
     const activeCode = getStoredPassword();
     if (currentVal !== activeCode) {
-        feedback.innerText = "Le mot de passe actuel est incorrect.";
-        feedback.style.display = 'block';
+        if (feedback) {
+            feedback.innerText = "Le mot de passe actuel est incorrect.";
+            feedback.style.display = 'block';
+        }
         return;
     }
     if (!newVal || newVal.length < 3) {
-        feedback.innerText = "Le nouveau mot de passe doit contenir au moins 3 caractères.";
-        feedback.style.display = 'block';
+        if (feedback) {
+            feedback.innerText = "Le nouveau mot de passe doit contenir au moins 3 caractères.";
+            feedback.style.display = 'block';
+        }
         return;
     }
     if (newVal !== confirmVal) {
-        feedback.innerText = "La confirmation ne correspond pas au nouveau mot de passe.";
-        feedback.style.display = 'block';
+        if (feedback) {
+            feedback.innerText = "La confirmation ne correspond pas au nouveau mot de passe.";
+            feedback.style.display = 'block';
+        }
         return;
     }
 
@@ -142,11 +161,15 @@ function confirmChangePassword() {
     document.getElementById('confirm-pin-input').value = '';
     document.getElementById('login-pin').value = newVal;
 
-    feedback.innerText = "Mot de passe changé avec succès !";
-    feedback.style.display = 'block';
-    successBanner.innerText = "Mot de passe modifié avec succès.";
-    successBanner.style.display = 'block';
-    errorBanner.style.display = 'none';
+    if (feedback) {
+        feedback.innerText = "Mot de passe changé avec succès !";
+        feedback.style.display = 'block';
+    }
+    if (successBanner) {
+        successBanner.innerText = "Mot de passe modifié avec succès.";
+        successBanner.style.display = 'block';
+    }
+    if (errorBanner) errorBanner.style.display = 'none';
 }
 
 function handleLogin(event) {
@@ -160,12 +183,12 @@ function handleLogin(event) {
     if (pinInput !== getStoredPassword()) {
         errorEl.innerText = "Mot de passe incorrect. Vérifiez votre code ou cliquez sur « Mot de passe oublié ».";
         errorEl.style.display = 'block';
-        successEl.style.display = 'none';
+        if (successEl) successEl.style.display = 'none';
         return;
     }
 
     errorEl.style.display = 'none';
-    successEl.style.display = 'none';
+    if (successEl) successEl.style.display = 'none';
     closeAuthModal();
 
     const sessionData = { user: userInput, loggedInAt: Date.now() };
@@ -278,14 +301,12 @@ function goBack() {
     }
 }
 
-// Glissement tactile au doigt : droite -> gauche pour fermer / retour, gauche -> droite pour ouvrir le menu
 (function initSwipeGestures() {
     let startX = 0;
     let startY = 0;
     let tracking = false;
 
     document.addEventListener('touchstart', (e) => {
-        // Ignorer le tracé sur les zones de signature
         if (e.target && e.target.closest && e.target.closest('.signature-stamp-stack')) {
             tracking = false;
             return;
@@ -305,7 +326,6 @@ function goBack() {
         const deltaX = endX - startX;
         const deltaY = endY - startY;
 
-        // Mouvement principalement horizontal (>= 65px)
         if (Math.abs(deltaX) < 65 || Math.abs(deltaX) < Math.abs(deltaY) * 1.4) return;
 
         const appShell = document.getElementById('app-shell');
@@ -315,14 +335,12 @@ function goBack() {
         const isMenuOpen = menu && menu.classList.contains('open');
 
         if (deltaX < 0) {
-            // Glissement droite -> gauche : ferme le menu si ouvert, sinon retourne en arrière
             if (isMenuOpen) {
                 toggleMenu(false);
             } else {
                 goBack();
             }
         } else if (deltaX > 0) {
-            // Glissement gauche -> droite : ouvre le menu latéral
             if (!isMenuOpen) {
                 toggleMenu(true);
             }
@@ -481,6 +499,11 @@ function toggleCustomGradientBox() {
     customBox.style.display = wordartSelect.value === 'wa-grad-custom' ? 'flex' : 'none';
 }
 
+function onHeaderWordArtChange() {
+    toggleCustomGradientBox();
+    updateHeaderStyle();
+}
+
 function updateHeaderStyle() {
     const font = document.getElementById('header-font').value;
     const sizeVal = parseFloat(document.getElementById('header-size').value) || 26;
@@ -519,8 +542,6 @@ function updateHeaderStyle() {
 
         if (wordart === 'none') {
             el.style.color = color;
-        } else if (!isGradient) {
-            el.style.color = '';
         } else {
             el.style.color = '';
         }
