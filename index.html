@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DEMPI MOVING-ABI - Devis, Livraison, Factures & Planning</title>
+    <title>DEMPI MOVING-ABI - Gestion Documents & Planning</title>
+    <link rel="preload" as="image" href="icons/icon-192x192.png">
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icons/icon-192x192.png">
@@ -11,751 +12,929 @@
 </head>
 <body>
 
-    <!-- Bouton Menu Hamburger -->
-    <div id="hamburger" class="no-print" onclick="toggleMenu()">☰</div>
-
-    <!-- Menu Caché -->
-    <div id="side-menu" class="no-print">
-        <h3>Navigation</h3>
-        <button class="tab-btn active" onclick="switchTab('devis', this)">📄 Module Devis</button>
-        <button class="tab-btn" onclick="switchTab('livraison', this)">📦 Bon de Livraison</button>
-        <button class="tab-btn" onclick="switchTab('facture-proforma', this)">📋 Facture Proforma</button>
-        <button class="tab-btn" onclick="switchTab('facture', this)">🧾 Module Facture</button>
-        <button class="tab-btn" onclick="switchTab('facture-ajout', this)">➕ Facture Ajout</button>
-        <button class="tab-btn" onclick="switchTab('facture-solde', this)">💳 Facture Solde</button>
-        <button class="tab-btn" onclick="switchTab('planning', this)">🗓️ Planning des Travaux</button>
-        <button class="btn-action" onclick="openPrintPreview()">🖨️ Aperçu / PDF</button>
-        
-        <hr>
-        <h4>Style de la Signature</h4>
-        <label>Couleur stylo : <input type="color" id="signature-color" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-
-        <hr>
-        <h4>Style de l'Entête</h4>
-        <label>Police : 
-            <select id="header-font" onchange="updateHeaderStyle()">
-                <option value="Times New Roman">Times New Roman</option>
-                <option value="Arial">Arial</option>
-                <option value="Arial Black">Arial Black</option>
-                <option value="Courier New">Courier New</option>
-                <option value="Georgia">Georgia</option>
-                <option value="Verdana">Verdana</option>
-                <option value="Century Gothic">Century Gothic</option>
-                <option value="Franklin Gothic Medium">Franklin Gothic</option>
-                <option value="Bookman Old Style">Bookman</option>
-                <option value="Garamond">Garamond</option>
-            </select>
-        </label>
-        <label>Taille : <input type="number" id="header-size" value="26" min="10" max="50" oninput="updateHeaderStyle()"></label>
-        <label>Couleur : <input type="color" id="header-color" value="#1e293b" onchange="updateHeaderStyle()"></label>
-        <div style="display:flex; gap:10px; margin: 5px 0;">
-            <label><input type="checkbox" id="header-bold" onchange="updateHeaderStyle()" checked> Gras</label>
-            <label><input type="checkbox" id="header-italic" onchange="updateHeaderStyle()"> Italique</label>
-        </div>
-        <label>Style WordArt :
-            <select id="header-wordart" onchange="updateHeaderStyle()">
-                <option value="none">Normal</option>
-                <option value="wa-gradient">Dégradé</option>
-                <option value="wa-neon">Néon</option>
-                <option value="wa-3d">3D</option>
-                <option value="wa-outline">Contour</option>
-                <option value="wa-shadow">Ombre</option>
-            </select>
-        </label>
-
-        <hr>
-        <h4>Style du Tableau</h4>
-        <label>Police : 
-            <select id="table-font" onchange="updateTableStyle()">
-                <option value="Times New Roman">Times New Roman</option>
-                <option value="Arial">Arial</option>
-                <option value="Courier New">Courier New</option>
-                <option value="Georgia">Georgia</option>
-            </select>
-        </label>
-        <label>Taille texte : <input type="number" id="table-size" value="14" min="8" max="24" oninput="updateTableStyle()"></label>
-        <label>Couleur texte : <input type="color" id="table-color" value="#000000" onchange="updateTableStyle()"></label>
-        <label>Couleur cases : <input type="color" id="table-cell-color" value="#ffffff"></label>
-        <button class="btn-action" onclick="toggleCellSelection()" id="btn-select-cells" style="background:#555;">Sélectionner des cases</button>
-        <button class="btn-action" onclick="applyCellColor()" style="background:#2196F3;">Colorier cases sélectionnées</button>
-    </div>
-
-    <!-- TABLEAU D'OPTIONS D'IMPRESSION (Apparaît dès l'aperçu) -->
-    <div id="print-options-panel" class="no-print">
-        <div class="print-panel-header">
-            <strong>⚙️ Options d'impression du document</strong>
-            <button type="button" onclick="closePrintPreview()" class="btn-close-panel">✕ Fermer</button>
-        </div>
-        <table class="print-options-table">
-            <thead>
-                <tr>
-                    <th>Police d'écriture</th>
-                    <th>Taille de police (px)</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>
-                        <select id="print-font-family" onchange="applyPrintOptions()">
-                            <option value="'Times New Roman', Times, serif">Times New Roman</option>
-                            <option value="Arial, Helvetica, sans-serif">Arial</option>
-                            <option value="Georgia, serif">Georgia</option>
-                            <option value="'Courier New', Courier, monospace">Courier New</option>
-                            <option value="Verdana, Geneva, sans-serif">Verdana</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" id="print-font-size" value="13" min="9" max="22" oninput="applyPrintOptions()">
-                    </td>
-                    <td>
-                        <button type="button" onclick="triggerActualPrint()" class="btn-print-now">🖨️ Imprimer / PDF</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <!-- MODULE DEVIS -->
-    <div id="module-devis" class="document-container active">
-        <header class="entete">
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche')">
-                <img id="img-gauche" src="icons/icon-192x192.png" alt="Logo Gauche">
+    <!-- PAGE DE CONNEXION -->
+    <section id="login-screen" class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-top-bar">
+                <button type="button" class="theme-toggle-btn" onclick="toggleThemeMode()">
+                    <span class="theme-icon">🌙</span> <span class="theme-label">Sombre</span>
+                </button>
             </div>
-            <div class="entete-centre header-target">
-                <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
-                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
-                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+
+            <div class="auth-brand">
+                <img src="icons/icon-192x192.png" alt="Logo DEMPI MOVING-ABI" decoding="sync">
+                <h1>DEMPI MOVING-ABI</h1>
+                <p class="auth-subtitle">ALL ART • Espace Professionnel</p>
             </div>
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite')">
-                <img id="img-droite" src="icons/icon-192x192.png" alt="Logo Droite">
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-user">Utilisateur / Responsable</label>
+                    <input type="text" id="login-user" value="Dedick MPIANA" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="login-pin">Code d'accès / Mot de passe</label>
+                    <input type="password" id="login-pin" placeholder="Entrez le code (par défaut : 1234)" required autocomplete="current-password">
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="login-remember" checked>
+                    <span>Rester connecté sur cet appareil</span>
+                </label>
+
+                <p id="login-error" class="auth-error" style="display:none;"></p>
+
+                <button type="submit" class="btn-primary-auth">🔐 Se connecter</button>
+            </form>
+
+            <div class="auth-footer-note">
+                Agence de Publicité • Kananga, RDC
+            </div>
+        </div>
+    </section>
+
+    <!-- APPLICATION PRINCIPALE (APRÈS CONNEXION) -->
+    <div id="app-shell" style="display:none;">
+
+        <!-- Barre supérieure fixe : Menu, Retour, Mode Clair/Sombre, Déconnexion -->
+        <header id="top-action-bar" class="no-print">
+            <div class="top-bar-left">
+                <button type="button" id="hamburger" onclick="toggleMenu()" title="Menu">☰</button>
+                <button type="button" id="btn-back-top" class="top-bar-btn" onclick="goBack()" title="Retour">← Retour</button>
+            </div>
+            <div class="top-bar-right">
+                <button type="button" id="btn-theme-top" class="top-bar-btn" onclick="toggleThemeMode()" title="Changer la luminosité">
+                    <span class="theme-icon">🌙</span> <span class="theme-label">Sombre</span>
+                </button>
+                <button type="button" id="btn-logout-top" class="top-bar-btn top-logout-btn" onclick="logoutApp()" title="Déconnexion">
+                    🚪 Déconnexion
+                </button>
             </div>
         </header>
 
-        <hr>
+        <!-- Menu Caché -->
+        <div id="side-menu" class="no-print">
+            <div class="menu-user-banner">
+                <div>
+                    <strong id="active-user-display">Dedick MPIANA</strong>
+                    <div class="menu-user-role">Session active</div>
+                </div>
+                <button type="button" class="btn-logout-mini" onclick="logoutApp()" title="Déconnexion">🚪 Déconnexion</button>
+            </div>
 
-        <div class="titre-section">
-            <h3>DEVIS PROFORMA N° <input type="text" value="530" class="input-inline" style="width: 60px;"></h3>
-            <h3>Kananga, le <input type="date" class="input-inline"></h3>
+            <button type="button" class="btn-secondary-action" onclick="goBack()">← Retour</button>
+            <button type="button" class="theme-toggle-btn menu-theme-btn" onclick="toggleThemeMode()">
+                <span class="theme-icon">🌙</span> Mode : <span class="theme-label">Clair</span>
+            </button>
+
+            <h3>Navigation</h3>
+            <button class="tab-btn" onclick="switchTab('accueil', this)">🏠 Page d'Accueil</button>
+            <button class="tab-btn active" onclick="switchTab('devis', this)">📄 Module Devis</button>
+            <button class="tab-btn" onclick="switchTab('livraison', this)">📦 Bon de Livraison</button>
+            <button class="tab-btn" onclick="switchTab('facture-proforma', this)">📋 Facture Proforma</button>
+            <button class="tab-btn" onclick="switchTab('facture', this)">🧾 Module Facture</button>
+            <button class="tab-btn" onclick="switchTab('facture-ajout', this)">➕ Facture Ajout</button>
+            <button class="tab-btn" onclick="switchTab('facture-solde', this)">💳 Facture Solde</button>
+            <button class="tab-btn" onclick="switchTab('planning', this)">🗓️ Planning des Travaux</button>
+
+            <button class="btn-action" onclick="openPrintPreview()">🖨️ Aperçu / PDF</button>
+            <button type="button" class="btn-secondary-action" onclick="incrementDocumentNumber()">🔢 Numéro suivant (+1)</button>
+            <button type="button" class="btn-danger-action" onclick="resetCurrentModule()">♻️ Réinitialiser le module</button>
+            
+            <hr>
+            <h4>Style de la Signature</h4>
+            <label>Couleur stylo : <input type="color" id="signature-color" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+
+            <hr>
+            <h4>Style de l'Entête</h4>
+            <label>Police : 
+                <select id="header-font" onchange="updateHeaderStyle()">
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Arial Black">Arial Black</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Century Gothic">Century Gothic</option>
+                    <option value="Franklin Gothic Medium">Franklin Gothic</option>
+                    <option value="Bookman Old Style">Bookman</option>
+                    <option value="Garamond">Garamond</option>
+                </select>
+            </label>
+            <label>Taille : <input type="number" id="header-size" value="26" min="10" max="50" oninput="updateHeaderStyle()"></label>
+            <label>Couleur : <input type="color" id="header-color" value="#1e293b" onchange="updateHeaderStyle()"></label>
+            <div style="display:flex; gap:10px; margin: 5px 0;">
+                <label><input type="checkbox" id="header-bold" onchange="updateHeaderStyle()" checked> Gras</label>
+                <label><input type="checkbox" id="header-italic" onchange="updateHeaderStyle()"> Italique</label>
+            </div>
+            <label>Style WordArt :
+                <select id="header-wordart" onchange="updateHeaderStyle()">
+                    <option value="none">Normal</option>
+                    <option value="wa-gradient">Dégradé</option>
+                    <option value="wa-neon">Néon</option>
+                    <option value="wa-3d">3D</option>
+                    <option value="wa-outline">Contour</option>
+                    <option value="wa-shadow">Ombre</option>
+                </select>
+            </label>
+
+            <hr>
+            <h4>Style du Tableau</h4>
+            <label>Police : 
+                <select id="table-font" onchange="updateTableStyle()">
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Georgia">Georgia</option>
+                </select>
+            </label>
+            <label>Taille texte : <input type="number" id="table-size" value="14" min="8" max="24" oninput="updateTableStyle()"></label>
+            <label>Couleur texte : <input type="color" id="table-color" value="#000000" onchange="updateTableStyle()"></label>
+            <label>Couleur cases : <input type="color" id="table-cell-color" value="#ffffff"></label>
+            <button class="btn-action" onclick="toggleCellSelection()" id="btn-select-cells" style="background:#555;">Sélectionner des cases</button>
+            <button class="btn-action" onclick="applyCellColor()" style="background:#2196F3;">Colorier cases sélectionnées</button>
         </div>
 
-        <div class="travail-section">
-            <p><strong>TRAVAIL A REALISER :</strong> <input type="text" value="RAFRAICHISSEMENT BATIMENTS : MISE DE LA PEINTURE (INTERIEUR) KAMAYI" class="input-full"></p>
-            <p><strong>CLIENT :</strong> <input type="text" value="SOCOC" class="input-inline" style="width: 220px;"></p>
-        </div>
-
-        <div class="table-responsive">
-            <table id="table-devis" class="custom-table">
+        <!-- TABLEAU D'OPTIONS D'IMPRESSION (Apparaît dès l'aperçu) -->
+        <div id="print-options-panel" class="no-print">
+            <div class="print-panel-header">
+                <strong>⚙️ Options d'impression du document</strong>
+                <button type="button" onclick="closePrintPreview()" class="btn-close-panel">✕ Fermer</button>
+            </div>
+            <table class="print-options-table">
                 <thead>
                     <tr>
-                        <th>N°</th>
-                        <th>Qté</th>
-                        <th>LIBELLE</th>
-                        <th>P.U/ <select id="devise-devis" onchange="changeDevise('devis')"><option value="$">$</option><option value="FC">FC</option></select></th>
-                        <th>P.T/ <span class="symbole-devise">$</span></th>
-                        <th class="no-print">Action</th>
+                        <th>Police d'écriture</th>
+                        <th>Taille de police (px)</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
-                <tbody id="tbody-devis"></tbody>
-            </table>
-        </div>
-        <button class="no-print btn-add" onclick="ajouterLigne('devis')">+ Ajouter une ligne</button>
-
-        <div class="totaux-section">
-            <table class="table-totaux">
-                <tr><td>TOTAL</td><td id="dev-total">0</td></tr>
-                <tr>
-                    <td>MAINS D'ŒUVRE (%) <input type="number" id="dev-main-oeuvre-pct" value="20" style="width: 50px;" oninput="calculerTotaux('devis')"> %</td>
-                    <td><input type="number" id="dev-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
-                </tr>
-                <tr><td><strong>COUT GLOBAL</strong></td><td><strong id="dev-global">0</strong></td></tr>
-            </table>
-        </div>
-
-        <p class="montant-lettres"><em>Nous disons : <span id="dev-lettres"></span></em></p>
-
-        <div class="signature-section">
-            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
-            <p class="signataire-nom">
-                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
-            </p>
-            <div class="signature-overlay-wrapper">
-                <div class="signature-stamp-stack">
-                    <img id="img-sceau-devis" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-devis">Sceau maison + Signature</span>
-                    <canvas id="canvas-devis" class="signature-pad-transparent" width="280" height="140"></canvas>
-                </div>
-                <div class="no-print signature-controls-bar">
-                    <input type="file" id="file-sceau-devis" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-devis')">
-                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-devis').click()">📎 Sceau maison</button>
-                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-devis')">Effacer</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODULE BON DE LIVRAISON -->
-    <div id="module-livraison" class="document-container">
-        <header class="entete">
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-l')">
-                <img id="img-gauche-l" src="icons/icon-192x192.png" alt="Logo Gauche">
-            </div>
-            <div class="entete-centre header-target">
-                <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
-                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
-                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet), panneau de visibilité, menuiserie, maçonnerie, sonorisation, location (écran géant, fanfare…)</em></p>
-            </div>
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-l')">
-                <img id="img-droite-l" src="icons/icon-192x192.png" alt="Logo Droite">
-            </div>
-        </header>
-
-        <hr>
-
-        <div class="titre-section">
-            <h3>BON DE LIVRAISON N° <input type="text" value="050/21" class="input-inline" style="width: 90px;"></h3>
-            <h3>Date : <input type="date" class="input-inline"></h3>
-        </div>
-
-        <div class="travail-section">
-            <p><strong>CLIENT / DESTINATAIRE :</strong> <input type="text" value="AIDES" class="input-inline" style="width: 220px;"></p>
-        </div>
-
-        <div class="table-responsive">
-            <table id="table-livraison" class="custom-table livraison-table">
-                <thead>
+                <tbody>
                     <tr>
-                        <th>Qté</th>
-                        <th>Désignation</th>
-                        <th>Livrée</th>
-                        <th>Commandée</th>
-                        <th class="no-print">Action</th>
+                        <td>
+                            <select id="print-font-family" onchange="applyPrintOptions()">
+                                <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                                <option value="Arial, Helvetica, sans-serif">Arial</option>
+                                <option value="Georgia, serif">Georgia</option>
+                                <option value="'Courier New', Courier, monospace">Courier New</option>
+                                <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" id="print-font-size" value="13" min="9" max="22" oninput="applyPrintOptions()">
+                        </td>
+                        <td>
+                            <button type="button" onclick="triggerActualPrint()" class="btn-print-now">🖨️ Imprimer / PDF</button>
+                        </td>
                     </tr>
-                </thead>
-                <tbody id="tbody-livraison"></tbody>
+                </tbody>
             </table>
         </div>
-        <button class="no-print btn-add" onclick="ajouterLigne('livraison')">+ Ajouter une ligne</button>
 
-        <div class="livraison-signatures">
-            <div class="livraison-col">
-                <p><strong>Pour Réception</strong></p>
-                <div class="signature-overlay-wrapper">
-                    <div class="signature-stamp-stack">
-                        <span class="no-print stamp-underlay-hint">Signature réception</span>
-                        <canvas id="canvas-livraison-reception" class="signature-pad-transparent" width="250" height="130"></canvas>
+        <!-- PAGE D'ACCUEIL -->
+        <div id="module-accueil" class="document-container home-container">
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+            </div>
+
+            <div class="home-hero">
+                <div class="home-hero-left">
+                    <img src="icons/icon-192x192.png" alt="Logo" class="home-hero-logo" decoding="sync">
+                    <div>
+                        <span class="home-badge">Tableau de bord • DEMPI MOVING-ABI</span>
+                        <h2>Bienvenue, <span id="home-user-name">Dedick MPIANA</span></h2>
+                        <p>Préparez, calculez, signez et imprimez vos pièces commerciales et plannings en toute simplicité.</p>
                     </div>
-                    <div class="no-print signature-controls-bar">
-                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-livraison-reception')">Effacer</button>
-                    </div>
+                </div>
+                <div class="home-status-box">
+                    <div class="status-dot"></div>
+                    <span>Sauvegarde auto active</span>
                 </div>
             </div>
 
-            <div class="livraison-col">
-                <p><strong>Pour la Livraison</strong></p>
-                <p style="font-weight: bold; font-style: italic; margin: 4px 0;">
-                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 200px; font-weight: bold; font-style: italic;">
+            <h3 class="home-section-title">Choisir un module</h3>
+            <div class="home-grid">
+                <button type="button" class="home-card" onclick="openModuleFromHome('devis')">
+                    <span class="home-card-icon">📄</span>
+                    <strong>Module Devis</strong>
+                    <small>Devis proforma, main d'œuvre & coût global</small>
+                </button>
+
+                <button type="button" class="home-card" onclick="openModuleFromHome('livraison')">
+                    <span class="home-card-icon">📦</span>
+                    <strong>Bon de Livraison</strong>
+                    <small>Quantités livrées, commandées & double signature</small>
+                </button>
+
+                <button type="button" class="home-card" onclick="openModuleFromHome('facture-proforma')">
+                    <span class="home-card-icon">📋</span>
+                    <strong>Facture Proforma</strong>
+                    <small>Estimation formelle avec calcul & sceaux</small>
+                </button>
+
+                <button type="button" class="home-card" onclick="openModuleFromHome('facture')">
+                    <span class="home-card-icon">🧾</span>
+                    <strong>Module Facture</strong>
+                    <small>Facturation standard avec tampon Payé Cash</small>
+                </button>
+
+                <button type="button" class="home-card" onclick="openModuleFromHome('facture-ajout')">
+                    <span class="home-card-icon">➕</span>
+                    <strong>Facture Ajout</strong>
+                    <small>Ajustement de prix ou suppléments de chantier</small>
+                </button>
+
+                <button type="button" class="home-card" onclick="openModuleFromHome('facture-solde')">
+                    <span class="home-card-icon">💳</span>
+                    <strong>Facture Solde</strong>
+                    <small>Règlement final & mode de paiement</small>
+                </button>
+
+                <button type="button" class="home-card" onclick="openModuleFromHome('planning')">
+                    <span class="home-card-icon">🗓️</span>
+                    <strong>Planning des Travaux</strong>
+                    <small>Organisation journalière & calendrier d'exécution</small>
+                </button>
+            </div>
+
+            <div class="home-info-strip">
+                <div><strong>Agence :</strong> DEMPI MOVING-ABI • ALL ART</div>
+                <div><strong>Contacts :</strong> +243 82 622 2264 / +243 97 628 69 29</div>
+                <div><strong>Compte FBNBank :</strong> 30130141854-11</div>
+            </div>
+        </div>
+
+        <!-- MODULE DEVIS -->
+        <div id="module-devis" class="document-container active">
+            <header class="entete">
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche')">
+                    <img id="img-gauche" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                </div>
+                <div class="entete-centre header-target">
+                    <h1 contenteditable="true">Agence de Publicité</h1>
+                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 contenteditable="true">ALL ART</h3>
+                    <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                    <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                    <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+                </div>
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite')">
+                    <img id="img-droite" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                </div>
+            </header>
+
+            <hr>
+
+            <div class="titre-section">
+                <h3>DEVIS PROFORMA N° <input type="text" value="530" class="input-inline doc-num-input" style="width: 60px;"></h3>
+                <h3>Kananga, le <input type="date" class="input-inline"></h3>
+            </div>
+
+            <div class="travail-section">
+                <p><strong>TRAVAIL A REALISER :</strong> <input type="text" value="RAFRAICHISSEMENT BATIMENTS : MISE DE LA PEINTURE (INTERIEUR) KAMAYI" class="input-full"></p>
+                <p><strong>CLIENT :</strong> <input type="text" value="SOCOC" class="input-inline" style="width: 220px;"></p>
+            </div>
+
+            <div class="table-responsive">
+                <table id="table-devis" class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Qté</th>
+                            <th>LIBELLE</th>
+                            <th>P.U/ <select id="devise-devis" onchange="changeDevise('devis')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                            <th>P.T/ <span class="symbole-devise">$</span></th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-devis"></tbody>
+                </table>
+            </div>
+            <button class="no-print btn-add" onclick="ajouterLigne('devis')">+ Ajouter une ligne</button>
+
+            <div class="totaux-section">
+                <table class="table-totaux">
+                    <tr><td>TOTAL</td><td id="dev-total">0</td></tr>
+                    <tr>
+                        <td>MAINS D'ŒUVRE (%) <input type="number" id="dev-main-oeuvre-pct" value="20" style="width: 50px;" oninput="calculerTotaux('devis')"> %</td>
+                        <td><input type="number" id="dev-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
+                    </tr>
+                    <tr><td><strong>COUT GLOBAL</strong></td><td><strong id="dev-global">0</strong></td></tr>
+                </table>
+            </div>
+
+            <p class="montant-lettres"><em>Nous disons : <span id="dev-lettres"></span></em></p>
+
+            <div class="signature-section">
+                <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
+                <p class="signataire-nom">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
                 </p>
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
-                        <img id="img-sceau-livraison" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-livraison">Sceau maison + Signature</span>
-                        <canvas id="canvas-livraison-envoi" class="signature-pad-transparent" width="260" height="130"></canvas>
+                        <img id="img-sceau-devis" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-devis">Sceau maison + Signature</span>
+                        <canvas id="canvas-devis" class="signature-pad-transparent" width="280" height="140"></canvas>
                     </div>
                     <div class="no-print signature-controls-bar">
-                        <input type="file" id="file-sceau-livraison" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-livraison')">
-                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-livraison').click()">📎 Sceau maison</button>
+                        <input type="file" id="file-sceau-devis" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-devis')">
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-devis').click()">📎 Sceau maison</button>
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-livraison-envoi')">Effacer</button>
+                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-devis')">Effacer</button>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- MODULE FACTURE PROFORMA -->
-    <div id="module-facture-proforma" class="document-container">
-        <header class="entete">
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fp')">
-                <img id="img-gauche-fp" src="icons/icon-192x192.png" alt="Logo Gauche">
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
             </div>
-            <div class="entete-centre header-target">
-                <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
-                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
-                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
-            </div>
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fp')">
-                <img id="img-droite-fp" src="icons/icon-192x192.png" alt="Logo Droite">
-            </div>
-        </header>
-
-        <hr>
-
-        <div class="titre-section">
-            <h3>FACTURE PROFORMA N°<input type="text" value="923/P" class="input-inline" style="width: 75px;"></h3>
-            <h3>Kananga, le <input type="date" value="2022-10-01" class="input-inline"></h3>
         </div>
 
-        <div class="travail-section">
-            <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
+        <!-- MODULE BON DE LIVRAISON -->
+        <div id="module-livraison" class="document-container">
+            <header class="entete">
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-l')">
+                    <img id="img-gauche-l" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                </div>
+                <div class="entete-centre header-target">
+                    <h1 contenteditable="true">Agence de Publicité</h1>
+                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 contenteditable="true">ALL ART</h3>
+                    <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                    <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                    <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet), panneau de visibilité, menuiserie, maçonnerie, sonorisation, location (écran géant, fanfare…)</em></p>
+                </div>
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-l')">
+                    <img id="img-droite-l" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                </div>
+            </header>
+
+            <hr>
+
+            <div class="titre-section">
+                <h3>BON DE LIVRAISON N° <input type="text" value="050/21" class="input-inline doc-num-input" style="width: 90px;"></h3>
+                <h3>Date : <input type="date" class="input-inline"></h3>
+            </div>
+
+            <div class="travail-section">
+                <p><strong>CLIENT / DESTINATAIRE :</strong> <input type="text" value="AIDES" class="input-inline" style="width: 220px;"></p>
+            </div>
+
+            <div class="table-responsive">
+                <table id="table-livraison" class="custom-table livraison-table">
+                    <thead>
+                        <tr>
+                            <th>Qté</th>
+                            <th>Désignation</th>
+                            <th>Livrée</th>
+                            <th>Commandée</th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-livraison"></tbody>
+                </table>
+            </div>
+            <button class="no-print btn-add" onclick="ajouterLigne('livraison')">+ Ajouter une ligne</button>
+
+            <div class="livraison-signatures">
+                <div class="livraison-col">
+                    <p><strong>Pour Réception</strong></p>
+                    <div class="signature-overlay-wrapper">
+                        <div class="signature-stamp-stack">
+                            <span class="no-print stamp-underlay-hint">Signature réception</span>
+                            <canvas id="canvas-livraison-reception" class="signature-pad-transparent" width="250" height="130"></canvas>
+                        </div>
+                        <div class="no-print signature-controls-bar">
+                            <button type="button" class="clear-btn" onclick="clearCanvas('canvas-livraison-reception')">Effacer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="livraison-col">
+                    <p><strong>Pour la Livraison</strong></p>
+                    <p style="font-weight: bold; font-style: italic; margin: 4px 0;">
+                        <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 200px; font-weight: bold; font-style: italic;">
+                    </p>
+                    <div class="signature-overlay-wrapper">
+                        <div class="signature-stamp-stack">
+                            <img id="img-sceau-livraison" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                            <span class="no-print stamp-underlay-hint" id="placeholder-sceau-livraison">Sceau maison + Signature</span>
+                            <canvas id="canvas-livraison-envoi" class="signature-pad-transparent" width="260" height="130"></canvas>
+                        </div>
+                        <div class="no-print signature-controls-bar">
+                            <input type="file" id="file-sceau-livraison" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-livraison')">
+                            <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-livraison').click()">📎 Sceau maison</button>
+                            <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                            <button type="button" class="clear-btn" onclick="clearCanvas('canvas-livraison-envoi')">Effacer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+            </div>
         </div>
 
-        <div class="table-responsive">
-            <table id="table-facture-proforma" class="custom-table">
-                <thead>
+        <!-- MODULE FACTURE PROFORMA -->
+        <div id="module-facture-proforma" class="document-container">
+            <header class="entete">
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fp')">
+                    <img id="img-gauche-fp" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                </div>
+                <div class="entete-centre header-target">
+                    <h1 contenteditable="true">Agence de Publicité</h1>
+                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 contenteditable="true">ALL ART</h3>
+                    <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                    <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                    <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+                </div>
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fp')">
+                    <img id="img-droite-fp" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                </div>
+            </header>
+
+            <hr>
+
+            <div class="titre-section">
+                <h3>FACTURE PROFORMA N°<input type="text" value="923/P" class="input-inline doc-num-input" style="width: 75px;"></h3>
+                <h3>Kananga, le <input type="date" value="2022-10-01" class="input-inline"></h3>
+            </div>
+
+            <div class="travail-section">
+                <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
+            </div>
+
+            <div class="table-responsive">
+                <table id="table-facture-proforma" class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Désignation</th>
+                            <th>unité</th>
+                            <th>Qté</th>
+                            <th>Ajout P.U en <select id="devise-facture-proforma" onchange="changeDevise('facture-proforma')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                            <th>P.T en <span class="symbole-devise">$</span></th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-facture-proforma"></tbody>
+                </table>
+            </div>
+            <button class="no-print btn-add" onclick="ajouterLigne('facture-proforma')">+ Ajouter une ligne</button>
+
+            <div class="totaux-facture-stack">
+                <table class="table-totaux">
+                    <tr><td>Sous-total</td><td id="fp-sous-total">0</td></tr>
                     <tr>
-                        <th>N°</th>
-                        <th>Désignation</th>
-                        <th>unité</th>
-                        <th>Qté</th>
-                        <th>Ajout P.U en <select id="devise-facture-proforma" onchange="changeDevise('facture-proforma')"><option value="$">$</option><option value="FC">FC</option></select></th>
-                        <th>P.T en <span class="symbole-devise">$</span></th>
-                        <th class="no-print">Action</th>
+                        <td>Main d'œuvre (%) <input type="number" id="fp-main-oeuvre-pct" value="10" style="width: 50px;" oninput="calculerTotaux('facture-proforma')"> %</td>
+                        <td><input type="number" id="fp-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
                     </tr>
-                </thead>
-                <tbody id="tbody-facture-proforma"></tbody>
-            </table>
-        </div>
-        <button class="no-print btn-add" onclick="ajouterLigne('facture-proforma')">+ Ajouter une ligne</button>
-
-        <div class="totaux-facture-stack">
-            <table class="table-totaux">
-                <tr><td>Sous-total</td><td id="fp-sous-total">0</td></tr>
-                <tr>
-                    <td>Main d'œuvre (%) <input type="number" id="fp-main-oeuvre-pct" value="10" style="width: 50px;" oninput="calculerTotaux('facture-proforma')"> %</td>
-                    <td><input type="number" id="fp-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
-                </tr>
-                <tr class="row-total-global">
-                    <td><strong>TOTAL A PAYER</strong></td>
-                    <td><strong id="fp-global">0</strong></td>
-                </tr>
-            </table>
-
-            <div class="cash-under-amount-row">
-                <div class="cash-corner-box">
-                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fp').click()" title="Cliquer pour importer le sceau Payé Cash">
-                        <input type="file" id="file-cash-fp" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fp')">
-                        <img id="img-cash-fp" src="" alt="Sceau Payé Cash" style="display:none;">
-                        <div id="badge-cash-fp" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
-                        <span class="no-print stamp-placeholder" id="placeholder-cash-fp">Sceau "Payé Cash"<br>(importer)</span>
-                    </div>
-                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fp')">Tampon "PAYÉ CASH"</button>
-                </div>
-            </div>
-        </div>
-
-        <p class="montant-lettres"><em>Nous disons : <span id="fp-lettres"></span></em></p>
-
-        <div class="signature-section">
-            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
-            <p>Pour DEMPI MOVING-ABI</p>
-            <p class="signataire-nom">
-                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
-            </p>
-            <p>Artiste décorateur sérigraphe</p>
-
-            <div class="signature-overlay-wrapper">
-                <div class="signature-stamp-stack">
-                    <img id="img-sceau-fp" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fp">Sceau maison + Signature</span>
-                    <canvas id="canvas-facture-proforma" class="signature-pad-transparent" width="280" height="140"></canvas>
-                </div>
-                <div class="no-print signature-controls-bar">
-                    <input type="file" id="file-sceau-fp" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fp')">
-                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fp').click()">📎 Sceau maison</button>
-                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-proforma')">Effacer</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODULE FACTURE -->
-    <div id="module-facture" class="document-container">
-        <header class="entete">
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-f')">
-                <img id="img-gauche-f" src="icons/icon-192x192.png" alt="Logo Gauche">
-            </div>
-            <div class="entete-centre header-target">
-                <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
-                <p contenteditable="true">Tél : +24382 6222264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
-                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
-            </div>
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-f')">
-                <img id="img-droite-f" src="icons/icon-192x192.png" alt="Logo Droite">
-            </div>
-        </header>
-
-        <hr>
-        
-        <div class="titre-section">
-            <h3>FACTURE N°<input type="text" value="923" class="input-inline" style="width: 60px;"></h3>
-            <h3>Kananga, le <input type="date" value="2022-10-01" class="input-inline"></h3>
-        </div>
-        
-        <div class="travail-section">
-            <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
-        </div>
-
-        <div class="table-responsive">
-            <table id="table-facture" class="custom-table">
-                <thead>
-                    <tr>
-                        <th>N°</th>
-                        <th>Désignation</th>
-                        <th>unité</th>
-                        <th>Qté</th>
-                        <th>Ajout P.U en <select id="devise-facture" onchange="changeDevise('facture')"><option value="$">$</option><option value="FC">FC</option></select></th>
-                        <th>P.T en <span class="symbole-devise">$</span></th>
-                        <th class="no-print">Action</th>
+                    <tr class="row-total-global">
+                        <td><strong>TOTAL A PAYER</strong></td>
+                        <td><strong id="fp-global">0</strong></td>
                     </tr>
-                </thead>
-                <tbody id="tbody-facture"></tbody>
-            </table>
-        </div>
-        <button class="no-print btn-add" onclick="ajouterLigne('facture')">+ Ajouter une ligne</button>
+                </table>
 
-        <div class="totaux-facture-stack">
-            <table class="table-totaux">
-                <tr><td>Sous-total</td><td id="fact-sous-total">0</td></tr>
-                <tr>
-                    <td>Main d'œuvre (%) <input type="number" id="fact-main-oeuvre-pct" value="10" style="width: 50px;" oninput="calculerTotaux('facture')"> %</td>
-                    <td><input type="number" id="fact-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
-                </tr>
-                <tr class="row-total-global">
-                    <td><strong>TOTAL A PAYER</strong></td>
-                    <td><strong id="fact-global">0</strong></td>
-                </tr>
-            </table>
-
-            <div class="cash-under-amount-row">
-                <div class="cash-corner-box">
-                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-facture').click()" title="Cliquer pour importer le sceau Payé Cash">
-                        <input type="file" id="file-cash-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-facture')">
-                        <img id="img-cash-facture" src="" alt="Sceau Payé Cash" style="display:none;">
-                        <div id="badge-cash-facture" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
-                        <span class="no-print stamp-placeholder" id="placeholder-cash-facture">Sceau "Payé Cash"<br>(importer)</span>
+                <div class="cash-under-amount-row">
+                    <div class="cash-corner-box">
+                        <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fp').click()" title="Cliquer pour importer le sceau Payé Cash">
+                            <input type="file" id="file-cash-fp" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fp')">
+                            <img id="img-cash-fp" src="" alt="Sceau Payé Cash" style="display:none;">
+                            <div id="badge-cash-fp" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                            <span class="no-print stamp-placeholder" id="placeholder-cash-fp">Sceau "Payé Cash"<br>(importer)</span>
+                        </div>
+                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fp')">Tampon "PAYÉ CASH"</button>
                     </div>
-                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('facture')">Tampon "PAYÉ CASH"</button>
                 </div>
+            </div>
+
+            <p class="montant-lettres"><em>Nous disons : <span id="fp-lettres"></span></em></p>
+
+            <div class="signature-section">
+                <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
+                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="signataire-nom">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+                </p>
+                <p>Artiste décorateur sérigraphe</p>
+
+                <div class="signature-overlay-wrapper">
+                    <div class="signature-stamp-stack">
+                        <img id="img-sceau-fp" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fp">Sceau maison + Signature</span>
+                        <canvas id="canvas-facture-proforma" class="signature-pad-transparent" width="280" height="140"></canvas>
+                    </div>
+                    <div class="no-print signature-controls-bar">
+                        <input type="file" id="file-sceau-fp" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fp')">
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fp').click()">📎 Sceau maison</button>
+                        <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-proforma')">Effacer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
             </div>
         </div>
 
-        <p class="montant-lettres"><em>Nous disons : <span id="fact-lettres"></span></em></p>
+        <!-- MODULE FACTURE -->
+        <div id="module-facture" class="document-container">
+            <header class="entete">
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-f')">
+                    <img id="img-gauche-f" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                </div>
+                <div class="entete-centre header-target">
+                    <h1 contenteditable="true">Agence de Publicité</h1>
+                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 contenteditable="true">ALL ART</h3>
+                    <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                    <p contenteditable="true">Tél : +24382 6222264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                    <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+                </div>
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-f')">
+                    <img id="img-droite-f" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                </div>
+            </header>
 
-        <div class="signature-section">
-            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
-            <p>Pour DEMPI MOVING-ABI</p>
-            <p class="signataire-nom">
-                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
-            </p>
-            <p>Artiste décorateur sérigraphe</p>
+            <hr>
             
-            <div class="signature-overlay-wrapper">
-                <div class="signature-stamp-stack">
-                    <img id="img-sceau-facture" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-facture">Sceau maison + Signature</span>
-                    <canvas id="canvas-facture" class="signature-pad-transparent" width="280" height="140"></canvas>
-                </div>
-                <div class="no-print signature-controls-bar">
-                    <input type="file" id="file-sceau-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-facture')">
-                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-facture').click()">📎 Sceau maison</button>
-                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
-                </div>
+            <div class="titre-section">
+                <h3>FACTURE N°<input type="text" value="923" class="input-inline doc-num-input" style="width: 60px;"></h3>
+                <h3>Kananga, le <input type="date" value="2022-10-01" class="input-inline"></h3>
             </div>
-        </div>
-    </div>
-
-    <!-- MODULE FACTURE AJOUT (Disposition inspirée de FACTURE AJOUT FBNBANK) -->
-    <div id="module-facture-ajout" class="document-container">
-        <header class="entete">
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fa')">
-                <img id="img-gauche-fa" src="icons/icon-192x192.png" alt="Logo Gauche">
+            
+            <div class="travail-section">
+                <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
             </div>
-            <div class="entete-centre header-target">
-                <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
-                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
-                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+
+            <div class="table-responsive">
+                <table id="table-facture" class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Désignation</th>
+                            <th>unité</th>
+                            <th>Qté</th>
+                            <th>Ajout P.U en <select id="devise-facture" onchange="changeDevise('facture')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                            <th>P.T en <span class="symbole-devise">$</span></th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-facture"></tbody>
+                </table>
             </div>
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fa')">
-                <img id="img-droite-fa" src="icons/icon-192x192.png" alt="Logo Droite">
-            </div>
-        </header>
+            <button class="no-print btn-add" onclick="ajouterLigne('facture')">+ Ajouter une ligne</button>
 
-        <hr>
-
-        <div class="titre-section">
-            <h3>FACTURE AJOUT N°<input type="text" value="919" class="input-inline" style="width: 75px;"></h3>
-            <h3>Kananga, le <input type="date" value="2022-09-30" class="input-inline"></h3>
-        </div>
-
-        <div class="travail-section">
-            <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
-        </div>
-
-        <div class="table-responsive">
-            <table id="table-facture-ajout" class="custom-table">
-                <thead>
+            <div class="totaux-facture-stack">
+                <table class="table-totaux">
+                    <tr><td>Sous-total</td><td id="fact-sous-total">0</td></tr>
                     <tr>
-                        <th>N°</th>
-                        <th>Désignation</th>
-                        <th>unité</th>
-                        <th>Qté</th>
-                        <th>Ajout P.U en <select id="devise-facture-ajout" onchange="changeDevise('facture-ajout')"><option value="$">$</option><option value="FC">FC</option></select></th>
-                        <th>P.T en <span class="symbole-devise">$</span></th>
-                        <th class="no-print">Action</th>
+                        <td>Main d'œuvre (%) <input type="number" id="fact-main-oeuvre-pct" value="10" style="width: 50px;" oninput="calculerTotaux('facture')"> %</td>
+                        <td><input type="number" id="fact-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
                     </tr>
-                </thead>
-                <tbody id="tbody-facture-ajout"></tbody>
-            </table>
-        </div>
-        <button class="no-print btn-add" onclick="ajouterLigne('facture-ajout')">+ Ajouter une ligne</button>
+                    <tr class="row-total-global">
+                        <td><strong>TOTAL A PAYER</strong></td>
+                        <td><strong id="fact-global">0</strong></td>
+                    </tr>
+                </table>
 
-        <div class="totaux-facture-stack">
-            <table class="table-totaux">
-                <tr><td>Sous-total</td><td id="fa-sous-total">0</td></tr>
-                <tr>
-                    <td>Main d'œuvre (%) <input type="number" id="fa-main-oeuvre-pct" value="0" style="width: 50px;" oninput="calculerTotaux('facture-ajout')"> %</td>
-                    <td><input type="number" id="fa-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
-                </tr>
-                <tr class="row-total-global">
-                    <td><strong>TOTAL A PAYER</strong></td>
-                    <td><strong id="fa-global">0</strong></td>
-                </tr>
-            </table>
-
-            <div class="cash-under-amount-row">
-                <div class="cash-corner-box">
-                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fa').click()" title="Cliquer pour importer le sceau Payé Cash">
-                        <input type="file" id="file-cash-fa" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fa')">
-                        <img id="img-cash-fa" src="" alt="Sceau Payé Cash" style="display:none;">
-                        <div id="badge-cash-fa" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
-                        <span class="no-print stamp-placeholder" id="placeholder-cash-fa">Sceau "Payé Cash"<br>(importer)</span>
+                <div class="cash-under-amount-row">
+                    <div class="cash-corner-box">
+                        <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-facture').click()" title="Cliquer pour importer le sceau Payé Cash">
+                            <input type="file" id="file-cash-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-facture')">
+                            <img id="img-cash-facture" src="" alt="Sceau Payé Cash" style="display:none;">
+                            <div id="badge-cash-facture" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                            <span class="no-print stamp-placeholder" id="placeholder-cash-facture">Sceau "Payé Cash"<br>(importer)</span>
+                        </div>
+                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('facture')">Tampon "PAYÉ CASH"</button>
                     </div>
-                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fa')">Tampon "PAYÉ CASH"</button>
                 </div>
             </div>
-        </div>
 
-        <p class="montant-lettres"><em>Nous disons : <span id="fa-lettres"></span></em></p>
+            <p class="montant-lettres"><em>Nous disons : <span id="fact-lettres"></span></em></p>
 
-        <div class="signature-section">
-            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-09-30" class="input-inline"></p>
-            <p>Pour DEMPI MOVING-ABI</p>
-            <p class="signataire-nom">
-                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
-            </p>
-            <p>Artiste décorateur sérigraphe</p>
-
-            <div class="signature-overlay-wrapper">
-                <div class="signature-stamp-stack">
-                    <img id="img-sceau-fa" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fa">Sceau maison + Signature</span>
-                    <canvas id="canvas-facture-ajout" class="signature-pad-transparent" width="280" height="140"></canvas>
+            <div class="signature-section">
+                <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
+                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="signataire-nom">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+                </p>
+                <p>Artiste décorateur sérigraphe</p>
+                
+                <div class="signature-overlay-wrapper">
+                    <div class="signature-stamp-stack">
+                        <img id="img-sceau-facture" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-facture">Sceau maison + Signature</span>
+                        <canvas id="canvas-facture" class="signature-pad-transparent" width="280" height="140"></canvas>
+                    </div>
+                    <div class="no-print signature-controls-bar">
+                        <input type="file" id="file-sceau-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-facture')">
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-facture').click()">📎 Sceau maison</button>
+                        <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
+                    </div>
                 </div>
-                <div class="no-print signature-controls-bar">
-                    <input type="file" id="file-sceau-fa" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fa')">
-                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fa').click()">📎 Sceau maison</button>
-                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-ajout')">Effacer</button>
+            </div>
+
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+            </div>
+        </div>
+
+        <!-- MODULE FACTURE AJOUT -->
+        <div id="module-facture-ajout" class="document-container">
+            <header class="entete">
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fa')">
+                    <img id="img-gauche-fa" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
+                <div class="entete-centre header-target">
+                    <h1 contenteditable="true">Agence de Publicité</h1>
+                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 contenteditable="true">ALL ART</h3>
+                    <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                    <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                    <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+                </div>
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fa')">
+                    <img id="img-droite-fa" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                </div>
+            </header>
+
+            <hr>
+
+            <div class="titre-section">
+                <h3>FACTURE AJOUT N°<input type="text" value="919" class="input-inline doc-num-input" style="width: 75px;"></h3>
+                <h3>Kananga, le <input type="date" value="2022-09-30" class="input-inline"></h3>
             </div>
-        </div>
-    </div>
 
-    <!-- MODULE FACTURE SOLDE (Disposition inspirée de FACTURE SOLDE FBNBANK) -->
-    <div id="module-facture-solde" class="document-container">
-        <header class="entete">
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fs')">
-                <img id="img-gauche-fs" src="icons/icon-192x192.png" alt="Logo Gauche">
+            <div class="travail-section">
+                <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
             </div>
-            <div class="entete-centre header-target">
-                <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
-                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
-                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+
+            <div class="table-responsive">
+                <table id="table-facture-ajout" class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Désignation</th>
+                            <th>unité</th>
+                            <th>Qté</th>
+                            <th>Ajout P.U en <select id="devise-facture-ajout" onchange="changeDevise('facture-ajout')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                            <th>P.T en <span class="symbole-devise">$</span></th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-facture-ajout"></tbody>
+                </table>
             </div>
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fs')">
-                <img id="img-droite-fs" src="icons/icon-192x192.png" alt="Logo Droite">
-            </div>
-        </header>
+            <button class="no-print btn-add" onclick="ajouterLigne('facture-ajout')">+ Ajouter une ligne</button>
 
-        <hr>
-
-        <div class="titre-section">
-            <h3>FACTURE SOLDE N°<input type="text" value="200/2023" class="input-inline" style="width: 85px;"></h3>
-            <h3>Kananga, le <input type="date" value="2023-02-08" class="input-inline"></h3>
-        </div>
-
-        <div class="travail-section">
-            <p><strong>Objet :</strong> <input type="text" value="Solde travaux de peinture" class="input-inline" style="width: 240px;"></p>
-            <p><strong>Client :</strong> <input type="text" value="FBNBank" class="input-inline" style="width: 220px;"></p>
-        </div>
-
-        <div class="table-responsive">
-            <table id="table-facture-solde" class="custom-table solde-table">
-                <thead>
+            <div class="totaux-facture-stack">
+                <table class="table-totaux">
+                    <tr><td>Sous-total</td><td id="fa-sous-total">0</td></tr>
                     <tr>
-                        <th>N°</th>
-                        <th>Libellé</th>
-                        <th>Quantité</th>
-                        <th>P.U en <select id="devise-facture-solde" onchange="changeDevise('facture-solde')"><option value="$">$</option><option value="FC">FC</option></select></th>
-                        <th>P.T en <span class="symbole-devise">$</span></th>
-                        <th class="no-print">Action</th>
+                        <td>Main d'œuvre (%) <input type="number" id="fa-main-oeuvre-pct" value="0" style="width: 50px;" oninput="calculerTotaux('facture-ajout')"> %</td>
+                        <td><input type="number" id="fa-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
                     </tr>
-                </thead>
-                <tbody id="tbody-facture-solde"></tbody>
-            </table>
-        </div>
-        <button class="no-print btn-add" onclick="ajouterLigne('facture-solde')">+ Ajouter une ligne</button>
+                    <tr class="row-total-global">
+                        <td><strong>TOTAL A PAYER</strong></td>
+                        <td><strong id="fa-global">0</strong></td>
+                    </tr>
+                </table>
 
-        <div class="totaux-facture-stack">
-            <table class="table-totaux">
-                <tr class="row-total-global">
-                    <td><strong>TOTAL A PAYER</strong></td>
-                    <td><strong id="fs-global">0</strong></td>
-                </tr>
-            </table>
-
-            <div class="cash-under-amount-row">
-                <div class="cash-corner-box">
-                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fs').click()" title="Cliquer pour importer le sceau Payé Cash">
-                        <input type="file" id="file-cash-fs" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fs')">
-                        <img id="img-cash-fs" src="" alt="Sceau Payé Cash" style="display:none;">
-                        <div id="badge-cash-fs" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
-                        <span class="no-print stamp-placeholder" id="placeholder-cash-fs">Sceau "Payé Cash"<br>(importer)</span>
+                <div class="cash-under-amount-row">
+                    <div class="cash-corner-box">
+                        <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fa').click()" title="Cliquer pour importer le sceau Payé Cash">
+                            <input type="file" id="file-cash-fa" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fa')">
+                            <img id="img-cash-fa" src="" alt="Sceau Payé Cash" style="display:none;">
+                            <div id="badge-cash-fa" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                            <span class="no-print stamp-placeholder" id="placeholder-cash-fa">Sceau "Payé Cash"<br>(importer)</span>
+                        </div>
+                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fa')">Tampon "PAYÉ CASH"</button>
                     </div>
-                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fs')">Tampon "PAYÉ CASH"</button>
                 </div>
+            </div>
+
+            <p class="montant-lettres"><em>Nous disons : <span id="fa-lettres"></span></em></p>
+
+            <div class="signature-section">
+                <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-09-30" class="input-inline"></p>
+                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="signataire-nom">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+                </p>
+                <p>Artiste décorateur sérigraphe</p>
+
+                <div class="signature-overlay-wrapper">
+                    <div class="signature-stamp-stack">
+                        <img id="img-sceau-fa" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fa">Sceau maison + Signature</span>
+                        <canvas id="canvas-facture-ajout" class="signature-pad-transparent" width="280" height="140"></canvas>
+                    </div>
+                    <div class="no-print signature-controls-bar">
+                        <input type="file" id="file-sceau-fa" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fa')">
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fa').click()">📎 Sceau maison</button>
+                        <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-ajout')">Effacer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
             </div>
         </div>
 
-        <p class="montant-lettres"><em>Nous disons : <span id="fs-lettres"></span></em></p>
-        <p class="mode-paiement"><strong>Mode de payement :</strong> <input type="text" value="Par virement bancaire dans notre compte situé à la FBNbank agence de Kananga, n°30130141854-11" class="input-full"></p>
-
-        <div class="signature-section">
-            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2023-02-08" class="input-inline"></p>
-            <p>Pour DEMPI MOVING-ABI</p>
-            <p class="signataire-nom">
-                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
-            </p>
-            <p>Artiste décorateur sérigraphe</p>
-
-            <div class="signature-overlay-wrapper">
-                <div class="signature-stamp-stack">
-                    <img id="img-sceau-fs" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fs">Sceau maison + Signature</span>
-                    <canvas id="canvas-facture-solde" class="signature-pad-transparent" width="280" height="140"></canvas>
+        <!-- MODULE FACTURE SOLDE -->
+        <div id="module-facture-solde" class="document-container">
+            <header class="entete">
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fs')">
+                    <img id="img-gauche-fs" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
-                <div class="no-print signature-controls-bar">
-                    <input type="file" id="file-sceau-fs" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fs')">
-                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fs').click()">📎 Sceau maison</button>
-                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-solde')">Effacer</button>
+                <div class="entete-centre header-target">
+                    <h1 contenteditable="true">Agence de Publicité</h1>
+                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 contenteditable="true">ALL ART</h3>
+                    <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                    <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                    <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
                 </div>
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fs')">
+                    <img id="img-droite-fs" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                </div>
+            </header>
+
+            <hr>
+
+            <div class="titre-section">
+                <h3>FACTURE SOLDE N°<input type="text" value="200/2023" class="input-inline doc-num-input" style="width: 85px;"></h3>
+                <h3>Kananga, le <input type="date" value="2023-02-08" class="input-inline"></h3>
+            </div>
+
+            <div class="travail-section">
+                <p><strong>Objet :</strong> <input type="text" value="Solde travaux de peinture" class="input-inline" style="width: 240px;"></p>
+                <p><strong>Client :</strong> <input type="text" value="FBNBank" class="input-inline" style="width: 220px;"></p>
+            </div>
+
+            <div class="table-responsive">
+                <table id="table-facture-solde" class="custom-table solde-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Libellé</th>
+                            <th>Quantité</th>
+                            <th>P.U en <select id="devise-facture-solde" onchange="changeDevise('facture-solde')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                            <th>P.T en <span class="symbole-devise">$</span></th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-facture-solde"></tbody>
+                </table>
+            </div>
+            <button class="no-print btn-add" onclick="ajouterLigne('facture-solde')">+ Ajouter une ligne</button>
+
+            <div class="totaux-facture-stack">
+                <table class="table-totaux">
+                    <tr class="row-total-global">
+                        <td><strong>TOTAL A PAYER</strong></td>
+                        <td><strong id="fs-global">0</strong></td>
+                    </tr>
+                </table>
+
+                <div class="cash-under-amount-row">
+                    <div class="cash-corner-box">
+                        <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-fs').click()" title="Cliquer pour importer le sceau Payé Cash">
+                            <input type="file" id="file-cash-fs" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-fs')">
+                            <img id="img-cash-fs" src="" alt="Sceau Payé Cash" style="display:none;">
+                            <div id="badge-cash-fs" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                            <span class="no-print stamp-placeholder" id="placeholder-cash-fs">Sceau "Payé Cash"<br>(importer)</span>
+                        </div>
+                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fs')">Tampon "PAYÉ CASH"</button>
+                    </div>
+                </div>
+            </div>
+
+            <p class="montant-lettres"><em>Nous disons : <span id="fs-lettres"></span></em></p>
+            <p class="mode-paiement"><strong>Mode de payement :</strong> <input type="text" value="Par virement bancaire dans notre compte situé à la FBNbank agence de Kananga, n°30130141854-11" class="input-full"></p>
+
+            <div class="signature-section">
+                <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2023-02-08" class="input-inline"></p>
+                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="signataire-nom">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+                </p>
+                <p>Artiste décorateur sérigraphe</p>
+
+                <div class="signature-overlay-wrapper">
+                    <div class="signature-stamp-stack">
+                        <img id="img-sceau-fs" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-fs">Sceau maison + Signature</span>
+                        <canvas id="canvas-facture-solde" class="signature-pad-transparent" width="280" height="140"></canvas>
+                    </div>
+                    <div class="no-print signature-controls-bar">
+                        <input type="file" id="file-sceau-fs" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fs')">
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fs').click()">📎 Sceau maison</button>
+                        <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-solde')">Effacer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
             </div>
         </div>
-    </div>
 
-    <!-- MODULE PLANNING DES TRAVAUX -->
-    <div id="module-planning" class="document-container">
-        <header class="entete">
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-pl')">
-                <img id="img-gauche-pl" src="icons/icon-192x192.png" alt="Logo Gauche">
+        <!-- MODULE PLANNING DES TRAVAUX -->
+        <div id="module-planning" class="document-container">
+            <header class="entete">
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-pl')">
+                    <img id="img-gauche-pl" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                </div>
+                <div class="entete-centre header-target">
+                    <h1 contenteditable="true">Agence de Publicité</h1>
+                    <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                    <h3 contenteditable="true">ALL ART</h3>
+                    <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                    <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                    <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+                </div>
+                <div class="logo-box">
+                    <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-pl')">
+                    <img id="img-droite-pl" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                </div>
+            </header>
+
+            <hr>
+
+            <div class="planning-body">
+                <h3 class="planning-titre-centre">PLANNING DES TRAVAUX</h3>
+                <p contenteditable="true" class="planning-intro">
+                    Vu que le travail sera effectué de sorte à ne pas entraver le fonctionnement normal de l'Agence, voici notre planning :
+                </p>
+
+                <h4>1. PLANNING DETAILLE (JOURNALIER) D'EXECUTION DES TRAVAUX</h4>
+                <p contenteditable="true">
+                    Les travaux de l'extérieur comme (façade principal de l'Agence, clôture, latrines, dépôt et guérite garde) : de l'ouverture jusqu'à la fermeture de nos travaux, au cas où il n'y a pas les activités de paie des fonctionnaires.
+                </p>
+                <p contenteditable="true">
+                    Les travaux de l'intérieur : de la fermeture des activités de l'Agence jusqu'à la fermeture de nos travaux. De 15H00' à 18H00', soit 1 bureau pour ses heures.
+                </p>
+
+                <h4>2. DEBUT DES ACTIVITES</h4>
+                <p contenteditable="true">
+                    Les travaux commencent ce lundi 03 au 17 octobre 2022.
+                </p>
+                <p contenteditable="true">
+                    La durée de tous les travaux sera de 14 jours.
+                </p>
             </div>
-            <div class="entete-centre header-target">
-                <h1 contenteditable="true">Agence de Publicité</h1>
-                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
-                <h3 contenteditable="true">ALL ART</h3>
-                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
-                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
-                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+
+            <div class="signature-section">
+                <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
+                <p>Pour DEMPI MOVING-ABI</p>
+                <p class="signataire-nom">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+                </p>
+                <p>Artiste décorateur sérigraphe</p>
+
+                <div class="signature-overlay-wrapper">
+                    <div class="signature-stamp-stack">
+                        <img id="img-sceau-pl" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-pl">Sceau maison + Signature</span>
+                        <canvas id="canvas-planning" class="signature-pad-transparent" width="280" height="140"></canvas>
+                    </div>
+                    <div class="no-print signature-controls-bar">
+                        <input type="file" id="file-sceau-pl" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-pl')">
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-pl').click()">📎 Sceau maison</button>
+                        <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
+                        <button type="button" class="clear-btn" onclick="clearCanvas('canvas-planning')">Effacer</button>
+                    </div>
+                </div>
             </div>
-            <div class="logo-box">
-                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-pl')">
-                <img id="img-droite-pl" src="icons/icon-192x192.png" alt="Logo Droite">
+
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
             </div>
-        </header>
-
-        <hr>
-
-        <div class="planning-body">
-            <h3 class="planning-titre-centre">PLANNING DES TRAVAUX</h3>
-            <p contenteditable="true" class="planning-intro">
-                Vu que le travail sera effectué de sorte à ne pas entraver le fonctionnement normal de l'Agence, voici notre planning :
-            </p>
-
-            <h4>1. PLANNING DETAILLE (JOURNALIER) D'EXECUTION DES TRAVAUX</h4>
-            <p contenteditable="true">
-                Les travaux de l'extérieur comme (façade principal de l'Agence, clôture, latrines, dépôt et guérite garde) : de l'ouverture jusqu'à la fermeture de nos travaux, au cas où il n'y a pas les activités de paie des fonctionnaires.
-            </p>
-            <p contenteditable="true">
-                Les travaux de l'intérieur : de la fermeture des activités de l'Agence jusqu'à la fermeture de nos travaux. De 15H00' à 18H00', soit 1 bureau pour ses heures.
-            </p>
-
-            <h4>2. DEBUT DES ACTIVITES</h4>
-            <p contenteditable="true">
-                Les travaux commencent ce lundi 03 au 17 octobre 2022.
-            </p>
-            <p contenteditable="true">
-                La durée de tous les travaux sera de 14 jours.
-            </p>
         </div>
 
-        <div class="signature-section">
-            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
-            <p>Pour DEMPI MOVING-ABI</p>
-            <p class="signataire-nom">
-                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
-            </p>
-            <p>Artiste décorateur sérigraphe</p>
-
-            <div class="signature-overlay-wrapper">
-                <div class="signature-stamp-stack">
-                    <img id="img-sceau-pl" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-pl">Sceau maison + Signature</span>
-                    <canvas id="canvas-planning" class="signature-pad-transparent" width="280" height="140"></canvas>
-                </div>
-                <div class="no-print signature-controls-bar">
-                    <input type="file" id="file-sceau-pl" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-pl')">
-                    <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-pl').click()">📎 Sceau maison</button>
-                    <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-planning')">Effacer</button>
-                </div>
-            </div>
-        </div>
     </div>
 
     <script src="app.js"></script>
