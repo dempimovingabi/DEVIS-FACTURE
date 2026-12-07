@@ -172,75 +172,150 @@ hr { border: 1px solid #000; margin: 12px 0; }
 .custom-table td.selected-cell { outline: 2px solid blue; background-color: rgba(0,0,255,0.1); }
 .btn-add { margin-top: 8px; padding: 6px 12px; cursor: pointer; background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 4px; }
 .btn-del { background: #ff4d4d; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 3px; }
-.clear-btn { display: block; margin: 4px auto 0; padding: 3px 10px; font-size: 12px; cursor: pointer; }
-.mini-btn { display: block; margin: 4px auto 0; padding: 3px 8px; font-size: 11px; cursor: pointer; background: #fef3c7; border: 1px solid #d97706; border-radius: 4px; }
+.clear-btn { padding: 4px 9px; font-size: 12px; cursor: pointer; background: #f1f5f9; border: 1px solid #94a3b8; border-radius: 4px; }
+.mini-btn { padding: 4px 9px; font-size: 12px; cursor: pointer; background: #fef3c7; border: 1px solid #d97706; border-radius: 4px; }
 
-/* Totaux */
-.totaux-section { display: flex; justify-content: flex-end; margin-top: 10px; width: 100%; }
+/* Totaux et Sceau Payé Cash au coin du montant global (Facture) */
+.totaux-section {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    margin-top: 10px;
+    width: 100%;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.totaux-facture-wrapper {
+    position: relative;
+}
 .table-totaux { width: 100%; max-width: 440px; border-collapse: collapse; }
 .table-totaux td { font-weight: bold; padding: 4px; border: 1px solid #cbd5e1; }
 .table-totaux td:last-child { text-align: right; padding-right: 10px; }
 .table-totaux input { text-align: right; border: 1px solid #ccc; font-family: inherit; max-width: 90px; }
-.montant-lettres { margin-top: 16px; min-height: 32px; word-wrap: break-word; }
+.row-total-global td { background: #f8fafc; border-color: #000; }
 
-/* Signatures et Sceaux */
-.signature-section { position: relative; margin-top: 28px; text-align: center; }
-.date-droite { text-align: right; }
-.signataire-nom { margin: 10px 0; }
-.zone-label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
-
-.signature-scellés-row {
+.cash-corner-box {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 16px;
-    margin-top: 12px;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
 }
-.canvas-container { position: relative; display: inline-block; max-width: 100%; }
-.signature-pad {
-    border: 1px dashed #64748b;
-    background: #fff;
-    touch-action: none;
-    cursor: crosshair;
-    display: block;
-    max-width: 100%;
-    height: 110px;
-}
-.stamp-area, .cash-stamp-area {
-    width: 125px;
-    height: 110px;
-    border: 1px dashed #64748b;
+.cash-corner-stamp {
+    width: 130px;
+    height: 75px;
+    border: 1px dashed #b91c1c;
     display: flex;
     justify-content: center;
     align-items: center;
     text-align: center;
     cursor: pointer;
     position: relative;
-    background: #fafafa;
+    background: rgba(254, 242, 242, 0.45);
     overflow: hidden;
 }
-.stamp-area img, .cash-stamp-area img {
+.cash-corner-stamp img {
     position: absolute;
     width: 100%;
     height: 100%;
     object-fit: contain;
-    opacity: 0.85;
+    opacity: 0.9;
 }
 .stamp-placeholder { font-size: 11px; color: #64748b; padding: 4px; }
-.cash-stamp-box { display: flex; flex-direction: column; align-items: center; }
 
 .paye-cash-badge {
     position: relative;
     z-index: 2;
     color: #b91c1c;
     border: 3px solid #b91c1c;
-    padding: 4px 8px;
+    padding: 4px 10px;
     font-weight: bold;
     font-size: 13px;
     letter-spacing: 1px;
-    transform: rotate(-14deg);
-    background: rgba(255, 255, 255, 0.75);
+    transform: rotate(-12deg);
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.montant-lettres { margin-top: 16px; min-height: 32px; word-wrap: break-word; }
+
+/* Signature superposée sur le sceau de la maison en transparence */
+.signature-section { position: relative; margin-top: 28px; text-align: center; }
+.date-droite { text-align: right; }
+.signataire-nom { margin: 8px 0; }
+
+.signature-overlay-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 6px;
+}
+.signature-stamp-stack {
+    position: relative;
+    width: 280px;
+    max-width: 100%;
+    height: 135px;
+    border: 1px dashed #64748b;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+.stamp-underlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 82%;
+    max-height: 88%;
+    object-fit: contain;
+    opacity: 0.72;
+    z-index: 1;
+    pointer-events: none;
+}
+.stamp-underlay-hint {
+    position: absolute;
+    z-index: 1;
+    font-size: 11px;
+    color: #94a3b8;
+    text-align: center;
+    padding: 6px;
+    pointer-events: none;
+}
+.signature-pad-transparent {
+    position: relative;
+    z-index: 2;
+    background: transparent !important;
+    touch-action: none;
+    cursor: crosshair;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.signature-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+.color-inline-label {
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.color-inline-label input[type="color"] {
+    width: 26px;
+    height: 22px;
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
 .livraison-signatures { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 30px; gap: 20px; }
@@ -257,6 +332,6 @@ hr { border: 1px solid #000; margin: 12px 0; }
     .document-container { box-shadow: none !important; border-radius: 0; width: 100%; max-width: 100%; padding: 0; margin: 0; min-height: auto; overflow: visible; }
     .table-responsive { overflow: visible; }
     .input-inline, .input-full { border: none !important; }
-    .signature-pad, .stamp-area, .cash-stamp-area { border: none !important; background: transparent !important; }
+    .signature-stamp-stack, .cash-corner-stamp { border: none !important; background: transparent !important; }
     [contenteditable="true"]:hover, [contenteditable="true"]:focus { background-color: transparent; }
 }
