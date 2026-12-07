@@ -322,8 +322,8 @@ body.dark-mode .clear-btn {
 }
 #side-menu.open { left: 0; }
 #side-menu h3, #side-menu h4 { margin: 5px 0; font-size: 16px; color: #1e293b; }
-#side-menu label { font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
-#side-menu input, #side-menu select { width: 135px; padding: 4px; font-size: 13px; }
+#side-menu label { font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+#side-menu input, #side-menu select { width: 145px; padding: 4px; font-size: 12px; }
 
 .tab-btn, .btn-action, .btn-secondary-action, .btn-danger-action {
     padding: 8px 10px; font-size: 14px; cursor: pointer;
@@ -559,8 +559,25 @@ body.dark-mode .clear-btn {
 .file-input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .entete-centre { flex: 1; min-width: 0; padding: 0 4px; }
 .entete-centre h1 { font-size: 15px; margin: 0; font-style: italic; }
-.entete-centre h2 { font-size: 24px; margin: 4px 0; color: #1e293b; letter-spacing: 1.5px; font-weight: bold; transition: all 0.3s; word-break: break-word; }
-.entete-centre h3 { font-size: 16px; margin: 0; color: #475569; letter-spacing: 4px; }
+.entete-centre h2.main-title {
+    font-size: 24px;
+    margin: 4px 0 2px;
+    color: #1e293b;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+    transition: all 0.25s ease;
+    word-break: break-word;
+    line-height: 1.15;
+}
+.entete-centre h3.header-sub {
+    font-size: 16px;
+    margin: 0 0 4px;
+    color: #475569;
+    letter-spacing: 4px;
+    font-weight: bold;
+    transition: all 0.25s ease;
+    line-height: 1.15;
+}
 .entete-centre p { font-size: 10px; margin: 2px 0; word-wrap: break-word; }
 
 .titre-section { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -575,10 +592,61 @@ body.dark-mode .clear-btn {
 [contenteditable="true"]:hover { background-color: #f0f0f0; cursor: text; }
 [contenteditable="true"]:focus { background-color: #e0e0e0; }
 
+.pour-mention {
+    font-weight: 600;
+    margin: 6px 0;
+    display: inline-block;
+    padding: 1px 6px;
+}
+
 hr { border: 1px solid #000; margin: 12px 0; }
 
-/* Styles WordArt */
-.wa-gradient { background: linear-gradient(45deg, #ff0000, #0000ff, #00ff00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: bold; }
+/* --- 5 FORMES WORDART EN DÉGRADÉ + STYLES CLASSIQUES --- */
+.wa-grad-rainbow {
+    background: linear-gradient(90deg, #7e22ce 0%, #2563eb 18%, #16a34a 38%, #eab308 58%, #f97316 78%, #db2777 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(3px 5px 1px rgba(100, 116, 139, 0.55));
+}
+
+.wa-grad-aurora {
+    background: linear-gradient(90deg, #ec4899 0%, #f59e0b 45%, #6366f1 80%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(2px 4px 2px rgba(15, 23, 42, 0.35));
+}
+
+.wa-grad-ocean {
+    background: linear-gradient(90deg, #1d4ed8 0%, #0284c7 35%, #0d9488 70%, #16a34a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(2px 4px 2px rgba(30, 41, 59, 0.35));
+}
+
+.wa-grad-sunset {
+    background: linear-gradient(90deg, #b91c1c 0%, #ea580c 45%, #f59e0b 75%, #facc15 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(2px 4px 2px rgba(127, 29, 29, 0.35));
+}
+
+.wa-grad-royal {
+    background: linear-gradient(90deg, #4338ca 0%, #7e22ce 38%, #c026d3 70%, #f43f5e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(2px 4px 2px rgba(59, 7, 100, 0.35));
+}
+
 .wa-neon { color: #fff; text-shadow: 0 0 5px #ff00de, 0 0 10px #ff00de, 0 0 20px #ff00de; }
 .wa-3d { color: #333; text-shadow: 1px 1px 0px #ccc, 2px 2px 0px #ccc, 3px 3px 0px #ccc, 4px 4px 0px #ccc; }
 .wa-outline { color: transparent; -webkit-text-stroke: 1px #000; }
@@ -786,4 +854,8 @@ hr { border: 1px solid #000; margin: 12px 0; }
     .input-inline, .input-full { border: none !important; color: #000 !important; background: transparent !important; }
     .signature-stamp-stack, .cash-corner-stamp { border: none !important; background: transparent !important; }
     [contenteditable="true"]:hover, [contenteditable="true"]:focus { background-color: transparent; }
+    .wa-grad-rainbow, .wa-grad-aurora, .wa-grad-ocean, .wa-grad-sunset, .wa-grad-royal {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
 }
