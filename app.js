@@ -333,12 +333,24 @@ function convertirEntier(n) {
     return n.toString();
 }
 
-// --- SIGNATURE TACTILE EN TRANSPARENCE ---
-function initSignature(canvasId) {
+// --- SIGNATURE DÉMARRANT AU MILIEU DU SCEAU AVEC TRANSPARENCE DANS LE SCEAU ---
+function isPointInsideStampZone(canvas, x, y, stampId) {
+    const stampImg = stampId ? document.getElementById(stampId) : null;
+    const hasStamp = stampImg && stampImg.style.display !== 'none' && stampImg.getAttribute('src');
+    const zoneW = hasStamp ? canvas.width * 0.48 : canvas.width * 0.4;
+    const zoneH = hasStamp ? canvas.height * 0.72 : canvas.height * 0.6;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    return Math.abs(x - cx) <= zoneW / 2 && Math.abs(y - cy) <= zoneH / 2;
+}
+
+function initSignature(canvasId, stampId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     let drawing = false;
+    let lastPos = null;
 
     const getPos = (e) => {
         const rect = canvas.getBoundingClientRect();
@@ -354,27 +366,43 @@ function initSignature(canvasId) {
         };
     };
 
-    const start = (e) => {
-        e.preventDefault();
-        drawing = true;
+    const drawSegment = (from, to) => {
+        const insideStamp = isPointInsideStampZone(canvas, to.x, to.y, stampId);
+        ctx.save();
         ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = currentSignatureColor;
-        const pos = getPos(e);
+        ctx.globalAlpha = insideStamp ? 0.35 : 1.0;
         ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+        ctx.restore();
     };
+
+    const start = (e) => {
+        e.preventDefault();
+        drawing = true;
+        // Démarre toujours au milieu du sceau de la maison
+        lastPos = { x: canvas.width / 2, y: canvas.height / 2 };
+        const pos = getPos(e);
+        drawSegment(lastPos, pos);
+        lastPos = pos;
+    };
+
     const move = (e) => {
         e.preventDefault();
-        if (!drawing) return;
+        if (!drawing || !lastPos) return;
         const pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
+        drawSegment(lastPos, pos);
+        lastPos = pos;
     };
+
     const end = (e) => {
         e.preventDefault();
         drawing = false;
+        lastPos = null;
     };
 
     canvas.addEventListener('mousedown', start);
@@ -399,10 +427,10 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTable('livraison');
     renderTable('facture');
     
-    initSignature('canvas-devis');
-    initSignature('canvas-livraison-reception');
-    initSignature('canvas-livraison-envoi');
-    initSignature('canvas-facture');
+    initSignature('canvas-devis', 'img-sceau-devis');
+    initSignature('canvas-livraison-reception', null);
+    initSignature('canvas-livraison-envoi', 'img-sceau-livraison');
+    initSignature('canvas-facture', 'img-sceau-facture');
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
