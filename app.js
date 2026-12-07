@@ -1,14 +1,229 @@
-// --- NAVIGATION ET MENU ---
+// --- PRÉCHARGEMENT INSTANTANÉ DES LOGOS ---
+const DEFAULT_LOGO_SRC = 'icons/icon-192x192.png';
+const preloadedLogo = new Image();
+preloadedLogo.src = DEFAULT_LOGO_SRC;
+if (preloadedLogo.decode) {
+    preloadedLogo.decode().catch(() => {});
+}
+
+// --- MODE CLAIR / SOMBRE ---
+const THEME_KEY = 'dempi_theme_mode';
+
+function applyThemeMode(mode) {
+    const isDark = mode === 'dark';
+    document.body.classList.toggle('dark-mode', isDark);
+
+    document.querySelectorAll('.theme-icon').forEach(el => {
+        el.innerText = isDark ? '☀️' : '🌙';
+    });
+    document.querySelectorAll('#top-action-bar .theme-label, .auth-top-bar .theme-label').forEach(el => {
+        el.innerText = isDark ? 'Clair' : 'Sombre';
+    });
+    document.querySelectorAll('.menu-theme-btn .theme-label').forEach(el => {
+        el.innerText = isDark ? 'Sombre' : 'Clair';
+    });
+}
+
+function toggleThemeMode() {
+    const nextMode = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+    applyThemeMode(nextMode);
+    try {
+        localStorage.setItem(THEME_KEY, nextMode);
+    } catch (e) {}
+}
+
+// --- CONNEXION & SESSION ---
+const ACCESS_CODE = '1234'; // Modifiable selon votre code d'accès souhaité
+const SESSION_KEY = 'dempi_session_v1';
+const STORAGE_KEY = 'dempi_drafts_v1';
+
+function handleLogin(event) {
+    event.preventDefault();
+    const userInput = document.getElementById('login-user').value.trim() || 'Dedick MPIANA';
+    const pinInput = document.getElementById('login-pin').value.trim();
+    const remember = document.getElementById('login-remember').checked;
+    const errorEl = document.getElementById('login-error');
+
+    if (pinInput !== ACCESS_CODE) {
+        errorEl.innerText = "Code d'accès incorrect. Réessayez (code par défaut : 1234).";
+        errorEl.style.display = 'block';
+        return;
+    }
+
+    errorEl.style.display = 'none';
+    const sessionData = { user: userInput, loggedInAt: Date.now() };
+    if (remember) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        sessionStorage.removeItem(SESSION_KEY);
+    } else {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        localStorage.removeItem(SESSION_KEY);
+    }
+
+    showApp(userInput);
+}
+
+function showApp(userName) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    document.getElementById('active-user-display').innerText = userName;
+    document.getElementById('home-user-name').innerText = userName;
+}
+
+function logoutApp() {
+    localStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('side-menu').classList.remove('open');
+    closePrintPreview();
+    document.getElementById('app-shell').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('login-pin').value = '';
+}
+
+function checkExistingSession() {
+    const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+    if (raw) {
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.user) {
+                showApp(parsed.user);
+                return;
+            }
+        } catch (e) {}
+    }
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-shell').style.display = 'none';
+}
+
+// --- NAVIGATION, HISTORIQUE & BOUTON RETOUR ---
+let currentActiveModule = 'devis';
+let navigationHistory = [];
+
 function toggleMenu() {
     document.getElementById('side-menu').classList.toggle('open');
 }
 
-function switchTab(tab, btnElement) {
+function activateModuleView(tab) {
+    currentActiveModule = tab;
     document.querySelectorAll('.document-container').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById('module-' + tab).classList.add('active');
-    if (btnElement) btnElement.classList.add('active');
-    toggleMenu();
+    document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('active');
+        if (el.getAttribute('onclick')?.includes(`'${tab}'`)) {
+            el.classList.add('active');
+        }
+    });
+    const targetEl = document.getElementById('module-' + tab);
+    if (targetEl) targetEl.classList.add('active');
+    document.getElementById('side-menu').classList.remove('open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTab(tab) {
+    if (tab !== currentActiveModule) {
+        navigationHistory.push(currentActiveModule);
+    }
+    activateModuleView(tab);
+}
+
+function openModuleFromHome(tab) {
+    switchTab(tab);
+}
+
+function goBack() {
+    const menu = document.getElementById('side-menu');
+    if (menu && menu.classList.contains('open')) {
+        menu.classList.remove('open');
+        return;
+    }
+
+    const printPanel = document.getElementById('print-options-panel');
+    if (printPanel && printPanel.classList.contains('visible')) {
+        closePrintPreview();
+        return;
+    }
+
+    if (navigationHistory.length > 0) {
+        const previousTab = navigationHistory.pop();
+        activateModuleView(previousTab);
+        return;
+    }
+
+    if (currentActiveModule !== 'accueil') {
+        activateModuleView('accueil');
+    } else if (window.history.length > 1) {
+        window.history.back();
+    }
+}
+
+// --- NUMÉROTATION SUIVANTE & RÉINITIALISATION ---
+function incrementDocumentNumber() {
+    const container = document.getElementById('module-' + currentActiveModule);
+    if (!container) return;
+    const numInput = container.querySelector('.doc-num-input');
+    if (!numInput) {
+        alert("Ce module n'a pas de numéro séquentiel à incrémenter.");
+        return;
+    }
+    const val = numInput.value.trim();
+    const match = val.match(/^(.*?)(\d+)(.*)$/);
+    if (match) {
+        const nextNum = parseInt(match[2], 10) + 1;
+        numInput.value = `${match[1]}${nextNum}${match[3]}`;
+        saveDrafts();
+    } else {
+        alert("Impossible d'incrémenter automatiquement ce numéro.");
+    }
+}
+
+function resetCurrentModule() {
+    if (!confirm("Effacer la sauvegarde locale et recharger les valeurs par défaut ?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+}
+
+// --- SAUVEGARDE AUTOMATIQUE DES BROUILLONS ---
+function saveDrafts() {
+    try {
+        const payload = {
+            devisData,
+            livraisonData,
+            factureProformaData,
+            factureData,
+            factureAjoutData,
+            factureSoldeData,
+            fields: {}
+        };
+        document.querySelectorAll('.document-container input, .document-container select').forEach((el, idx) => {
+            if (el.type === 'file') return;
+            const key = el.id || `field_${idx}`;
+            payload.fields[key] = el.value;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+}
+
+function loadDrafts() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const payload = JSON.parse(raw);
+        if (Array.isArray(payload.devisData)) devisData = payload.devisData;
+        if (Array.isArray(payload.livraisonData)) livraisonData = payload.livraisonData;
+        if (Array.isArray(payload.factureProformaData)) factureProformaData = payload.factureProformaData;
+        if (Array.isArray(payload.factureData)) factureData = payload.factureData;
+        if (Array.isArray(payload.factureAjoutData)) factureAjoutData = payload.factureAjoutData;
+        if (Array.isArray(payload.factureSoldeData)) factureSoldeData = payload.factureSoldeData;
+
+        if (payload.fields) {
+            document.querySelectorAll('.document-container input, .document-container select').forEach((el, idx) => {
+                if (el.type === 'file') return;
+                const key = el.id || `field_${idx}`;
+                if (Object.prototype.hasOwnProperty.call(payload.fields, key)) {
+                    el.value = payload.fields[key];
+                }
+            });
+        }
+    } catch (e) {}
 }
 
 // --- COULEUR DE LA SIGNATURE ---
@@ -198,7 +413,6 @@ let factureSoldeData = [
 const configModules = {
     'devis': {
         getData: () => devisData,
-        setData: (d) => { devisData = d; },
         hasLabour: true,
         pctId: 'dev-main-oeuvre-pct',
         valId: 'dev-main-oeuvre-val',
@@ -209,7 +423,6 @@ const configModules = {
     },
     'facture-proforma': {
         getData: () => factureProformaData,
-        setData: (d) => { factureProformaData = d; },
         hasLabour: true,
         pctId: 'fp-main-oeuvre-pct',
         valId: 'fp-main-oeuvre-val',
@@ -220,7 +433,6 @@ const configModules = {
     },
     'facture': {
         getData: () => factureData,
-        setData: (d) => { factureData = d; },
         hasLabour: true,
         pctId: 'fact-main-oeuvre-pct',
         valId: 'fact-main-oeuvre-val',
@@ -231,7 +443,6 @@ const configModules = {
     },
     'facture-ajout': {
         getData: () => factureAjoutData,
-        setData: (d) => { factureAjoutData = d; },
         hasLabour: true,
         pctId: 'fa-main-oeuvre-pct',
         valId: 'fa-main-oeuvre-val',
@@ -242,7 +453,6 @@ const configModules = {
     },
     'facture-solde': {
         getData: () => factureSoldeData,
-        setData: (d) => { factureSoldeData = d; },
         hasLabour: false,
         globalId: 'fs-global',
         lettersId: 'fs-lettres',
@@ -321,6 +531,7 @@ function renderTable(type) {
 function updateLine(type, index, field, value) {
     if (type === 'livraison') {
         livraisonData[index][field] = (field === 'lib') ? value : (parseFloat(value) || 0);
+        saveDrafts();
         return;
     }
     const cfg = configModules[type];
@@ -329,12 +540,14 @@ function updateLine(type, index, field, value) {
     const row = document.getElementById(`tbody-${type}`).children[index];
     row.querySelector('.pt-cell').innerText = (data[index].qte * data[index].pu).toFixed(2);
     calculerTotaux(type);
+    saveDrafts();
 }
 
 function ajouterLigne(type) {
     if (type === 'livraison') {
         livraisonData.push({ qte: 1, lib: "Nouvel article livré", livree: 1, commandee: 1 });
         renderTable('livraison');
+        saveDrafts();
         return;
     }
     const cfg = configModules[type];
@@ -343,6 +556,7 @@ function ajouterLigne(type) {
     else if (type === 'facture-solde') data.push({ lib: "Nouvel article", qte: 1, pu: 0 });
     else data.push({ lib: "Nouvel article", unite: "Pce", qte: 1, pu: 0 });
     renderTable(type);
+    saveDrafts();
 }
 
 function deleteLine(type, index) {
@@ -350,11 +564,13 @@ function deleteLine(type, index) {
         if (type === 'livraison') {
             livraisonData.splice(index, 1);
             renderTable('livraison');
+            saveDrafts();
             return;
         }
         const data = configModules[type].getData();
         data.splice(index, 1);
         renderTable(type);
+        saveDrafts();
     }
 }
 
@@ -387,6 +603,7 @@ function changeDevise(type) {
     const devise = document.getElementById(cfg.deviseId).value;
     document.querySelectorAll(`#module-${type} .symbole-devise`).forEach(el => el.innerText = devise);
     calculerTotaux(type);
+    saveDrafts();
 }
 
 // --- CONVERSION LETTRES ---
@@ -507,12 +724,31 @@ function clearCanvas(canvasId) {
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+    applyThemeMode(savedTheme);
+
+    checkExistingSession();
+    loadDrafts();
+
+    document.querySelectorAll('.logo-box img').forEach(img => {
+        if (!img.getAttribute('src')) {
+            img.src = DEFAULT_LOGO_SRC;
+        }
+        img.decoding = 'sync';
+    });
+
     renderTable('devis');
     renderTable('livraison');
     renderTable('facture-proforma');
     renderTable('facture');
     renderTable('facture-ajout');
     renderTable('facture-solde');
+
+    document.querySelectorAll('.document-container input, .document-container select').forEach(el => {
+        if (el.type === 'file') return;
+        el.addEventListener('change', saveDrafts);
+        el.addEventListener('input', saveDrafts);
+    });
     
     [
         'canvas-devis',
