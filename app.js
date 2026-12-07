@@ -33,7 +33,7 @@ function toggleThemeMode() {
 }
 
 // --- CONNEXION & SESSION ---
-const ACCESS_CODE = '1234'; // Modifiable selon votre code d'accès souhaité
+const ACCESS_CODE = '1234';
 const SESSION_KEY = 'dempi_session_v1';
 const STORAGE_KEY = 'dempi_drafts_v1';
 
@@ -184,6 +184,11 @@ function resetCurrentModule() {
 // --- SAUVEGARDE AUTOMATIQUE DES BROUILLONS ---
 function saveDrafts() {
     try {
+        const editableTexts = {};
+        document.querySelectorAll('.document-container [contenteditable="true"]').forEach((el, idx) => {
+            editableTexts[`ce_${idx}`] = el.innerHTML;
+        });
+
         const payload = {
             devisData,
             livraisonData,
@@ -191,7 +196,8 @@ function saveDrafts() {
             factureData,
             factureAjoutData,
             factureSoldeData,
-            fields: {}
+            fields: {},
+            editableTexts
         };
         document.querySelectorAll('.document-container input, .document-container select').forEach((el, idx) => {
             if (el.type === 'file') return;
@@ -220,6 +226,15 @@ function loadDrafts() {
                 const key = el.id || `field_${idx}`;
                 if (Object.prototype.hasOwnProperty.call(payload.fields, key)) {
                     el.value = payload.fields[key];
+                }
+            });
+        }
+
+        if (payload.editableTexts) {
+            document.querySelectorAll('.document-container [contenteditable="true"]').forEach((el, idx) => {
+                const key = `ce_${idx}`;
+                if (Object.prototype.hasOwnProperty.call(payload.editableTexts, key)) {
+                    el.innerHTML = payload.editableTexts[key];
                 }
             });
         }
@@ -266,24 +281,49 @@ window.addEventListener('beforeprint', () => {
     applyPrintOptions();
 });
 
-// --- PERSONNALISATION ENTETE ---
+// --- PERSONNALISATION ENTETE ("DEMPI MOVING-ABI" + "ALL ART") ---
+const WORDART_CLASSES = [
+    'wa-grad-rainbow',
+    'wa-grad-aurora',
+    'wa-grad-ocean',
+    'wa-grad-sunset',
+    'wa-grad-royal',
+    'wa-neon',
+    'wa-3d',
+    'wa-outline',
+    'wa-shadow'
+];
+
 function updateHeaderStyle() {
     const font = document.getElementById('header-font').value;
-    const size = document.getElementById('header-size').value + 'px';
+    const sizeVal = parseFloat(document.getElementById('header-size').value) || 26;
     const color = document.getElementById('header-color').value;
     const isBold = document.getElementById('header-bold').checked;
     const isItalic = document.getElementById('header-italic').checked;
     const wordart = document.getElementById('header-wordart').value;
+    const isGradient = wordart.startsWith('wa-grad-');
 
-    document.querySelectorAll('.main-title').forEach(el => {
+    document.querySelectorAll('.header-wordart-item').forEach(el => {
+        const isMainTitle = el.classList.contains('main-title');
+        const computedSize = isMainTitle ? sizeVal : Math.max(12, Math.round(sizeVal * 0.65));
+
         el.style.fontFamily = font;
-        el.style.fontSize = size;
-        el.style.color = (wordart === 'none') ? color : '';
+        el.style.fontSize = computedSize + 'px';
         el.style.fontWeight = isBold ? 'bold' : 'normal';
         el.style.fontStyle = isItalic ? 'italic' : 'normal';
-        
-        el.className = 'main-title';
-        if (wordart !== 'none') el.classList.add(wordart);
+
+        if (wordart === 'none') {
+            el.style.color = color;
+        } else if (!isGradient) {
+            el.style.color = '';
+        } else {
+            el.style.color = '';
+        }
+
+        WORDART_CLASSES.forEach(cls => el.classList.remove(cls));
+        if (wordart !== 'none') {
+            el.classList.add(wordart);
+        }
     });
 }
 
@@ -650,7 +690,7 @@ function convertirEntier(n) {
     return n.toString();
 }
 
-// --- SIGNATURE DIRECTE AU POINT DE CONTACT (SANS POINT FORCÉ NI SEMI-TRANSPARENCE) ---
+// --- SIGNATURE DIRECTE AU POINT DE CONTACT ---
 function initSignature(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -748,6 +788,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el.type === 'file') return;
         el.addEventListener('change', saveDrafts);
         el.addEventListener('input', saveDrafts);
+    });
+
+    document.querySelectorAll('.document-container [contenteditable="true"]').forEach(el => {
+        el.addEventListener('input', saveDrafts);
+        el.addEventListener('blur', saveDrafts);
     });
     
     [
