@@ -34,12 +34,14 @@ body.dark-mode .auth-brand h1,
 body.dark-mode .home-section-title,
 body.dark-mode .home-card strong,
 body.dark-mode #side-menu h3,
-body.dark-mode #side-menu h4 {
+body.dark-mode #side-menu h4,
+body.dark-mode .custom-grad-title {
     color: #f8fafc;
 }
 body.dark-mode .auth-subtitle,
 body.dark-mode .home-card small,
-body.dark-mode .auth-footer-note {
+body.dark-mode .auth-footer-note,
+body.dark-mode .auth-help-text {
     color: #cbd5e1;
 }
 body.dark-mode .form-group label {
@@ -71,10 +73,19 @@ body.dark-mode .home-card {
 }
 body.dark-mode .home-info-strip,
 body.dark-mode .menu-user-banner,
-body.dark-mode .color-inline-label {
+body.dark-mode .color-inline-label,
+body.dark-mode .auth-subpanel,
+body.dark-mode .custom-gradient-panel {
     background: #0f172a;
     color: #e2e8f0;
     border-color: #334155;
+}
+body.dark-mode .auth-link-btn {
+    color: #93c5fd;
+}
+body.dark-mode .btn-outline-auth {
+    color: #f8fafc;
+    border-color: #64748b;
 }
 body.dark-mode .custom-table th {
     background: #0f172a;
@@ -189,7 +200,7 @@ body.dark-mode .clear-btn {
 }
 .auth-card {
     width: 100%;
-    max-width: 400px;
+    max-width: 410px;
     background: #ffffff;
     border-radius: 12px;
     padding: 20px;
@@ -203,7 +214,7 @@ body.dark-mode .clear-btn {
 }
 .auth-brand {
     text-align: center;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 .auth-brand img {
     width: 72px;
@@ -224,7 +235,7 @@ body.dark-mode .clear-btn {
     font-weight: bold;
 }
 .form-group {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 .form-group label {
     display: block;
@@ -235,7 +246,7 @@ body.dark-mode .clear-btn {
 }
 .form-group input {
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
     font-size: 14px;
@@ -247,7 +258,7 @@ body.dark-mode .clear-btn {
     gap: 8px;
     font-size: 13px;
     color: #334155;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     cursor: pointer;
 }
 .checkbox-row input {
@@ -258,6 +269,15 @@ body.dark-mode .clear-btn {
     color: #b91c1c;
     background: #fef2f2;
     border: 1px solid #fecaca;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+.auth-success {
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
     padding: 8px 10px;
     border-radius: 6px;
     font-size: 13px;
@@ -277,6 +297,85 @@ body.dark-mode .clear-btn {
 .btn-primary-auth:hover {
     background: #0f172a;
 }
+.auth-links-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+.auth-link-btn {
+    background: transparent;
+    border: none;
+    color: #2563eb;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 4px 2px;
+    text-decoration: underline;
+}
+.auth-subpanel {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+}
+.auth-subpanel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.auth-close-mini {
+    background: #64748b;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+.auth-help-text {
+    font-size: 12px;
+    color: #475569;
+    margin: 0 0 10px;
+}
+.auth-subpanel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.btn-secondary-auth {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 1 1 140px;
+}
+.btn-outline-auth {
+    background: transparent;
+    color: #1e293b;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 1 1 140px;
+}
+.auth-subpanel-msg {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #0f766e;
+}
 .auth-footer-note {
     margin-top: 16px;
     text-align: center;
@@ -284,7 +383,7 @@ body.dark-mode .clear-btn {
     color: #64748b;
 }
 
-/* --- BANNIÈRE UTILISATEUR DANS LE MENU --- */
+/* --- BANNIÈRE UTILISATEUR & SWIPE DANS LE MENU --- */
 .menu-user-banner {
     display: flex;
     justify-content: space-between;
@@ -300,6 +399,15 @@ body.dark-mode .clear-btn {
     font-size: 11px;
     color: #16a34a;
     font-weight: bold;
+}
+.menu-swipe-hint {
+    font-size: 11px;
+    text-align: center;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px dashed #93c5fd;
+    border-radius: 6px;
+    padding: 5px 6px;
 }
 .btn-logout-mini {
     background: #dc2626;
@@ -324,6 +432,21 @@ body.dark-mode .clear-btn {
 #side-menu h3, #side-menu h4 { margin: 5px 0; font-size: 16px; color: #1e293b; }
 #side-menu label { font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 #side-menu input, #side-menu select { width: 145px; padding: 4px; font-size: 12px; }
+
+.custom-gradient-panel {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.custom-grad-title {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #0f172a;
+}
 
 .tab-btn, .btn-action, .btn-secondary-action, .btn-danger-action {
     padding: 8px 10px; font-size: 14px; cursor: pointer;
@@ -601,7 +724,16 @@ body.dark-mode .clear-btn {
 
 hr { border: 1px solid #000; margin: 12px 0; }
 
-/* --- 5 FORMES WORDART EN DÉGRADÉ + STYLES CLASSIQUES --- */
+/* --- DÉGRADÉS PERSONNALISÉ + 5 FORMES WORDART + STYLES CLASSIQUES --- */
+.wa-grad-custom {
+    background: var(--custom-grad-bg, linear-gradient(90deg, #7e22ce, #2563eb, #16a34a, #f97316));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: var(--custom-grad-shadow, drop-shadow(2px 4px 2px rgba(30, 41, 59, 0.35)));
+}
+
 .wa-grad-rainbow {
     background: linear-gradient(90deg, #7e22ce 0%, #2563eb 18%, #16a34a 38%, #eab308 58%, #f97316 78%, #db2777 100%);
     -webkit-background-clip: text;
@@ -854,7 +986,7 @@ hr { border: 1px solid #000; margin: 12px 0; }
     .input-inline, .input-full { border: none !important; color: #000 !important; background: transparent !important; }
     .signature-stamp-stack, .cash-corner-stamp { border: none !important; background: transparent !important; }
     [contenteditable="true"]:hover, [contenteditable="true"]:focus { background-color: transparent; }
-    .wa-grad-rainbow, .wa-grad-aurora, .wa-grad-ocean, .wa-grad-sunset, .wa-grad-royal {
+    .wa-grad-custom, .wa-grad-rainbow, .wa-grad-aurora, .wa-grad-ocean, .wa-grad-sunset, .wa-grad-royal {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
