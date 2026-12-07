@@ -175,18 +175,19 @@ hr { border: 1px solid #000; margin: 12px 0; }
 .clear-btn { padding: 4px 9px; font-size: 12px; cursor: pointer; background: #f1f5f9; border: 1px solid #94a3b8; border-radius: 4px; }
 .mini-btn { padding: 4px 9px; font-size: 12px; cursor: pointer; background: #fef3c7; border: 1px solid #d97706; border-radius: 4px; }
 
-/* Totaux et Sceau Payé Cash au coin du montant global (Facture) */
+/* Totaux */
 .totaux-section {
     display: flex;
     justify-content: flex-end;
+    margin-top: 10px;
+    width: 100%;
+}
+.totaux-facture-stack {
+    display: flex;
+    flex-direction: column;
     align-items: flex-end;
     margin-top: 10px;
     width: 100%;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-.totaux-facture-wrapper {
-    position: relative;
 }
 .table-totaux { width: 100%; max-width: 440px; border-collapse: collapse; }
 .table-totaux td { font-weight: bold; padding: 4px; border: 1px solid #cbd5e1; }
@@ -194,6 +195,15 @@ hr { border: 1px solid #000; margin: 12px 0; }
 .table-totaux input { text-align: right; border: 1px solid #ccc; font-family: inherit; max-width: 90px; }
 .row-total-global td { background: #f8fafc; border-color: #000; }
 
+/* Sceau Payé Cash aligné sous le montant "TOTAL A PAYER" (à droite) */
+.cash-under-amount-row {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 6px;
+    margin-top: 8px;
+}
 .cash-corner-box {
     display: flex;
     flex-direction: column;
@@ -237,7 +247,7 @@ hr { border: 1px solid #000; margin: 12px 0; }
 
 .montant-lettres { margin-top: 16px; min-height: 32px; word-wrap: break-word; }
 
-/* Signature superposée sur le sceau de la maison en transparence */
+/* Signature démarrant au milieu du sceau avec transparence à l'intérieur du sceau */
 .signature-section { position: relative; margin-top: 28px; text-align: center; }
 .date-droite { text-align: right; }
 .signataire-nom { margin: 8px 0; }
@@ -252,7 +262,7 @@ hr { border: 1px solid #000; margin: 12px 0; }
     position: relative;
     width: 280px;
     max-width: 100%;
-    height: 135px;
+    height: 140px;
     border: 1px dashed #64748b;
     background: #fff;
     display: flex;
@@ -265,10 +275,10 @@ hr { border: 1px solid #000; margin: 12px 0; }
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    max-width: 82%;
-    max-height: 88%;
+    width: 140px;
+    height: 110px;
     object-fit: contain;
-    opacity: 0.72;
+    opacity: 0.78;
     z-index: 1;
     pointer-events: none;
 }
