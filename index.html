@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icons/icon-192x192.png">
-    <meta name="theme-color" content="#2c3e50">
+    <meta name="theme-color" content="#1e293b">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
         <button class="tab-btn active" onclick="switchTab('devis', this)">📄 Module Devis</button>
         <button class="tab-btn" onclick="switchTab('livraison', this)">📦 Bon de Livraison</button>
         <button class="tab-btn" onclick="switchTab('facture', this)">🧾 Module Facture</button>
-        <button class="btn-action" onclick="window.print()">🖨️ Aperçu / PDF</button>
+        <button class="btn-action" onclick="openPrintPreview()">🖨️ Aperçu / PDF</button>
         
         <hr>
         <h4>Style de l'Entête</h4>
@@ -72,6 +72,42 @@
         <button class="btn-action" onclick="applyCellColor()" style="background:#2196F3;">Colorier cases sélectionnées</button>
     </div>
 
+    <!-- TABLEAU D'OPTIONS D'IMPRESSION (Apparaît dès l'aperçu) -->
+    <div id="print-options-panel" class="no-print">
+        <div class="print-panel-header">
+            <strong>⚙️ Options d'impression du document</strong>
+            <button type="button" onclick="closePrintPreview()" class="btn-close-panel">✕ Fermer</button>
+        </div>
+        <table class="print-options-table">
+            <thead>
+                <tr>
+                    <th>Police d'écriture</th>
+                    <th>Taille de police (px)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <select id="print-font-family" onchange="applyPrintOptions()">
+                            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                            <option value="Arial, Helvetica, sans-serif">Arial</option>
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="'Courier New', Courier, monospace">Courier New</option>
+                            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" id="print-font-size" value="13" min="9" max="22" oninput="applyPrintOptions()">
+                    </td>
+                    <td>
+                        <button type="button" onclick="triggerActualPrint()" class="btn-print-now">🖨️ Imprimer / PDF</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
     <!-- MODULE DEVIS -->
     <div id="module-devis" class="document-container active">
         <header class="entete">
@@ -95,29 +131,31 @@
 
         <hr>
 
-        <div class="titre-section" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="titre-section">
             <h3>DEVIS PROFORMA N° <input type="text" value="530" class="input-inline" style="width: 60px;"></h3>
             <h3>Kananga, le <input type="date" class="input-inline"></h3>
         </div>
 
-        <div class="travail-section" style="margin-top: 15px;">
-            <p style="margin-bottom: 5px;"><strong>TRAVAIL A REALISER :</strong> <input type="text" value="RAFRAICHISSEMENT BATIMENTS : MISE DE LA PEINTURE (INTERIEUR) KAMAYI" class="input-full"></p>
-            <p><strong>CLIENT :</strong> <input type="text" value="SOCOC" class="input-inline" style="width: 250px;"></p>
+        <div class="travail-section">
+            <p><strong>TRAVAIL A REALISER :</strong> <input type="text" value="RAFRAICHISSEMENT BATIMENTS : MISE DE LA PEINTURE (INTERIEUR) KAMAYI" class="input-full"></p>
+            <p><strong>CLIENT :</strong> <input type="text" value="SOCOC" class="input-inline" style="width: 220px;"></p>
         </div>
 
-        <table id="table-devis" class="custom-table">
-            <thead>
-                <tr>
-                    <th>N°</th>
-                    <th>Qté</th>
-                    <th>LIBELLE</th>
-                    <th>P.U/ <select id="devise-devis" onchange="changeDevise('devis')"><option value="$">$</option><option value="FC">FC</option></select></th>
-                    <th>P.T/ <span class="symbole-devise">$</span></th>
-                    <th class="no-print">Action</th>
-                </tr>
-            </thead>
-            <tbody id="tbody-devis"></tbody>
-        </table>
+        <div class="table-responsive">
+            <table id="table-devis" class="custom-table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Qté</th>
+                        <th>LIBELLE</th>
+                        <th>P.U/ <select id="devise-devis" onchange="changeDevise('devis')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                        <th>P.T/ <span class="symbole-devise">$</span></th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-devis"></tbody>
+            </table>
+        </div>
         <button class="no-print btn-add" onclick="ajouterLigne('devis')">+ Ajouter une ligne</button>
 
         <div class="totaux-section">
@@ -133,15 +171,30 @@
 
         <p class="montant-lettres"><em>Nous disons : <span id="dev-lettres"></span></em></p>
 
-        <div class="signature-section" style="text-align: center; margin-top: 40px;">
-            <p style="text-align: right;">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
-            <div style="margin-top: 20px;">
-                <p style="font-weight: bold; font-style: italic; font-size: 18px;">
-                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 250px; font-weight: bold; font-style: italic; font-size: 18px;">
-                </p>
-                <div class="canvas-container" style="margin-top: 5px;">
-                    <canvas id="canvas-devis" class="signature-pad" width="300" height="120"></canvas>
+        <div class="signature-section">
+            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
+            <p class="signataire-nom">
+                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+            </p>
+            <div class="signature-scellés-row">
+                <div class="canvas-container">
+                    <span class="zone-label">Signature</span>
+                    <canvas id="canvas-devis" class="signature-pad" width="260" height="115"></canvas>
                     <button class="no-print clear-btn" onclick="clearCanvas('canvas-devis')">Effacer</button>
+                </div>
+                <div class="stamp-area" onclick="document.getElementById('file-sceau-devis').click()">
+                    <input type="file" id="file-sceau-devis" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-devis')">
+                    <img id="img-sceau-devis" src="" alt="Sceau Maison" style="display:none;">
+                    <span class="no-print stamp-placeholder" id="placeholder-sceau-devis">Sceau de la maison<br>(cliquer pour importer)</span>
+                </div>
+                <div class="cash-stamp-box">
+                    <div class="cash-stamp-area" onclick="document.getElementById('file-cash-devis').click()">
+                        <input type="file" id="file-cash-devis" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-devis')">
+                        <img id="img-cash-devis" src="" alt="Sceau Payé Cash" style="display:none;">
+                        <div id="badge-cash-devis" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                        <span class="no-print stamp-placeholder" id="placeholder-cash-devis">Sceau "Payé Cash"<br>(importer image)</span>
+                    </div>
+                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('devis')">Tampon "PAYÉ CASH"</button>
                 </div>
             </div>
         </div>
@@ -170,45 +223,63 @@
 
         <hr>
 
-        <div class="titre-section" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="titre-section">
             <h3>BON DE LIVRAISON N° <input type="text" value="050/21" class="input-inline" style="width: 90px;"></h3>
             <h3>Date : <input type="date" class="input-inline"></h3>
         </div>
 
-        <div class="travail-section" style="margin-top: 15px;">
-            <p><strong>CLIENT / DESTINATAIRE :</strong> <input type="text" value="AIDES" class="input-inline" style="width: 250px;"></p>
+        <div class="travail-section">
+            <p><strong>CLIENT / DESTINATAIRE :</strong> <input type="text" value="AIDES" class="input-inline" style="width: 220px;"></p>
         </div>
 
-        <table id="table-livraison" class="custom-table livraison-table">
-            <thead>
-                <tr>
-                    <th>Qté</th>
-                    <th>Désignation</th>
-                    <th>Livrée</th>
-                    <th>Commandée</th>
-                    <th class="no-print">Action</th>
-                </tr>
-            </thead>
-            <tbody id="tbody-livraison"></tbody>
-        </table>
+        <div class="table-responsive">
+            <table id="table-livraison" class="custom-table livraison-table">
+                <thead>
+                    <tr>
+                        <th>Qté</th>
+                        <th>Désignation</th>
+                        <th>Livrée</th>
+                        <th>Commandée</th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-livraison"></tbody>
+            </table>
+        </div>
         <button class="no-print btn-add" onclick="ajouterLigne('livraison')">+ Ajouter une ligne</button>
 
-        <div class="livraison-signatures" style="display: flex; justify-content: space-between; margin-top: 50px; gap: 30px;">
-            <div style="flex: 1; text-align: center;">
+        <div class="livraison-signatures">
+            <div class="livraison-col">
                 <p><strong>Pour Réception</strong></p>
-                <div class="canvas-container" style="margin-top: 8px;">
-                    <canvas id="canvas-livraison-reception" class="signature-pad" width="260" height="110"></canvas>
+                <div class="canvas-container">
+                    <canvas id="canvas-livraison-reception" class="signature-pad" width="240" height="110"></canvas>
                     <button class="no-print clear-btn" onclick="clearCanvas('canvas-livraison-reception')">Effacer</button>
                 </div>
             </div>
-            <div style="flex: 1; text-align: center;">
+            <div class="livraison-col">
                 <p><strong>Pour la Livraison</strong></p>
                 <p style="font-weight: bold; font-style: italic; margin: 4px 0;">
                     <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 200px; font-weight: bold; font-style: italic;">
                 </p>
-                <div class="canvas-container">
-                    <canvas id="canvas-livraison-envoi" class="signature-pad" width="260" height="110"></canvas>
-                    <button class="no-print clear-btn" onclick="clearCanvas('canvas-livraison-envoi')">Effacer</button>
+                <div class="signature-scellés-row">
+                    <div class="canvas-container">
+                        <canvas id="canvas-livraison-envoi" class="signature-pad" width="220" height="110"></canvas>
+                        <button class="no-print clear-btn" onclick="clearCanvas('canvas-livraison-envoi')">Effacer</button>
+                    </div>
+                    <div class="stamp-area" onclick="document.getElementById('file-sceau-livraison').click()">
+                        <input type="file" id="file-sceau-livraison" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-livraison')">
+                        <img id="img-sceau-livraison" src="" alt="Sceau Maison" style="display:none;">
+                        <span class="no-print stamp-placeholder" id="placeholder-sceau-livraison">Sceau maison<br>(importer)</span>
+                    </div>
+                    <div class="cash-stamp-box">
+                        <div class="cash-stamp-area" onclick="document.getElementById('file-cash-livraison').click()">
+                            <input type="file" id="file-cash-livraison" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-livraison')">
+                            <img id="img-cash-livraison" src="" alt="Sceau Payé Cash" style="display:none;">
+                            <div id="badge-cash-livraison" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                            <span class="no-print stamp-placeholder" id="placeholder-cash-livraison">Sceau "Payé Cash"<br>(importer)</span>
+                        </div>
+                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('livraison')">Tampon "PAYÉ CASH"</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -237,29 +308,31 @@
 
         <hr>
         
-        <div class="titre-section" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="titre-section">
             <h3>FACTURE N°<input type="text" value="923" class="input-inline" style="width: 60px;"></h3>
             <h3>Kananga, le <input type="date" value="2022-10-01" class="input-inline"></h3>
         </div>
         
-        <div class="travail-section" style="margin-top: 15px;">
+        <div class="travail-section">
             <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
         </div>
 
-        <table id="table-facture" class="custom-table">
-            <thead>
-                <tr>
-                    <th>N°</th>
-                    <th>Désignation</th>
-                    <th>unité</th>
-                    <th>Qté</th>
-                    <th>Ajout P.U en <select id="devise-facture" onchange="changeDevise('facture')"><option value="$">$</option><option value="FC">FC</option></select></th>
-                    <th>P.T en <span class="symbole-devise">$</span></th>
-                    <th class="no-print">Action</th>
-                </tr>
-            </thead>
-            <tbody id="tbody-facture"></tbody>
-        </table>
+        <div class="table-responsive">
+            <table id="table-facture" class="custom-table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Désignation</th>
+                        <th>unité</th>
+                        <th>Qté</th>
+                        <th>Ajout P.U en <select id="devise-facture" onchange="changeDevise('facture')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                        <th>P.T en <span class="symbole-devise">$</span></th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-facture"></tbody>
+            </table>
+        </div>
         <button class="no-print btn-add" onclick="ajouterLigne('facture')">+ Ajouter une ligne</button>
 
         <div class="totaux-section">
@@ -275,25 +348,33 @@
 
         <p class="montant-lettres"><em>Nous disons : <span id="fact-lettres"></span></em></p>
 
-        <div class="signature-section" style="text-align: center; margin-top: 30px;">
-            <p style="text-align: right;">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
-            <div style="margin-top: 20px;">
-                <p>Pour DEMPI MOVING-ABI</p>
-                <p>
-                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 250px; font-weight: bold; font-style: italic; font-size: 18px;">
-                </p>
-                <p>Artiste décorateur sérigraphe</p>
-                
-                <div style="display: flex; justify-content: center; align-items: flex-start; gap: 30px; margin-top: 15px;">
-                    <div class="canvas-container">
-                        <canvas id="canvas-facture" class="signature-pad" width="300" height="120"></canvas>
-                        <button class="no-print clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
+        <div class="signature-section">
+            <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
+            <p>Pour DEMPI MOVING-ABI</p>
+            <p class="signataire-nom">
+                <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 240px; font-weight: bold; font-style: italic; font-size: 18px;">
+            </p>
+            <p>Artiste décorateur sérigraphe</p>
+            
+            <div class="signature-scellés-row">
+                <div class="canvas-container">
+                    <span class="zone-label">Signature</span>
+                    <canvas id="canvas-facture" class="signature-pad" width="260" height="115"></canvas>
+                    <button class="no-print clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
+                </div>
+                <div class="stamp-area" onclick="document.getElementById('file-sceau-facture').click()">
+                    <input type="file" id="file-sceau-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-facture')">
+                    <img id="img-sceau-facture" src="" alt="Sceau Maison" style="display:none;">
+                    <span class="no-print stamp-placeholder" id="placeholder-sceau-facture">Sceau de la maison<br>(cliquer pour importer)</span>
+                </div>
+                <div class="cash-stamp-box">
+                    <div class="cash-stamp-area" onclick="document.getElementById('file-cash-facture').click()">
+                        <input type="file" id="file-cash-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-facture')">
+                        <img id="img-cash-facture" src="" alt="Sceau Payé Cash" style="display:none;">
+                        <div id="badge-cash-facture" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                        <span class="no-print stamp-placeholder" id="placeholder-cash-facture">Sceau "Payé Cash"<br>(importer image)</span>
                     </div>
-                    <div class="stamp-area" onclick="document.getElementById('file-sceau').click()">
-                        <input type="file" id="file-sceau" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau')">
-                        <img id="img-sceau" src="" alt="Sceau" style="display:none;">
-                        <span class="no-print" id="stamp-placeholder">Cliquez pour<br>ajouter le sceau</span>
-                    </div>
+                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('facture')">Tampon "PAYÉ CASH"</button>
                 </div>
             </div>
         </div>
