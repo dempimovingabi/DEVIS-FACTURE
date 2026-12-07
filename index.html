@@ -175,7 +175,7 @@
 
         <p class="montant-lettres"><em>Nous disons : <span id="dev-lettres"></span></em></p>
 
-        <!-- SIGNATURE SUPERPOSÉE SUR LE SCEAU DE LA MAISON -->
+        <!-- SIGNATURE DÉMARRANT AU MILIEU DU SCEAU AVEC TRANSPARENCE DANS LE SCEAU -->
         <div class="signature-section">
             <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
             <p class="signataire-nom">
@@ -184,14 +184,14 @@
             <div class="signature-overlay-wrapper">
                 <div class="signature-stamp-stack">
                     <img id="img-sceau-devis" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-devis">Zone Sceau + Signature<br>(importez le sceau ci-dessous puis signez ici)</span>
-                    <canvas id="canvas-devis" class="signature-pad-transparent" width="280" height="135"></canvas>
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-devis">Sceau maison + Signature<br>(la signature démarre au milieu du sceau)</span>
+                    <canvas id="canvas-devis" class="signature-pad-transparent" width="280" height="140"></canvas>
                 </div>
                 <div class="no-print signature-controls-bar">
                     <input type="file" id="file-sceau-devis" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-devis')">
                     <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-devis').click()">📎 Sceau maison</button>
                     <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-devis')">Effacer signature</button>
+                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-devis')">Effacer</button>
                 </div>
             </div>
         </div>
@@ -251,7 +251,7 @@
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
                         <span class="no-print stamp-underlay-hint">Signature réception</span>
-                        <canvas id="canvas-livraison-reception" class="signature-pad-transparent" width="250" height="125"></canvas>
+                        <canvas id="canvas-livraison-reception" class="signature-pad-transparent" width="250" height="130"></canvas>
                     </div>
                     <div class="no-print signature-controls-bar">
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-livraison-reception')">Effacer</button>
@@ -267,8 +267,8 @@
                 <div class="signature-overlay-wrapper">
                     <div class="signature-stamp-stack">
                         <img id="img-sceau-livraison" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-livraison">Zone Sceau + Signature<br>(importez le sceau puis signez)</span>
-                        <canvas id="canvas-livraison-envoi" class="signature-pad-transparent" width="260" height="125"></canvas>
+                        <span class="no-print stamp-underlay-hint" id="placeholder-sceau-livraison">Sceau maison + Signature<br>(démarre au milieu du sceau)</span>
+                        <canvas id="canvas-livraison-envoi" class="signature-pad-transparent" width="260" height="130"></canvas>
                     </div>
                     <div class="no-print signature-controls-bar">
                         <input type="file" id="file-sceau-livraison" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-livraison')">
@@ -331,18 +331,8 @@
         </div>
         <button class="no-print btn-add" onclick="ajouterLigne('facture')">+ Ajouter une ligne</button>
 
-        <!-- TOTAUX + SCEAU PAYÉ CASH AU COIN DU MONTANT GLOBAL -->
-        <div class="totaux-section totaux-facture-wrapper">
-            <div class="cash-corner-box">
-                <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-facture').click()" title="Cliquer pour importer le sceau Payé Cash">
-                    <input type="file" id="file-cash-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-facture')">
-                    <img id="img-cash-facture" src="" alt="Sceau Payé Cash" style="display:none;">
-                    <div id="badge-cash-facture" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
-                    <span class="no-print stamp-placeholder" id="placeholder-cash-facture">Sceau "Payé Cash"<br>(cliquer pour importer)</span>
-                </div>
-                <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('facture')">Tampon "PAYÉ CASH"</button>
-            </div>
-
+        <!-- TOTAUX + SCEAU PAYÉ CASH ALIGNÉ SOUS LE MONTANT "TOTAL A PAYER" -->
+        <div class="totaux-facture-stack">
             <table class="table-totaux">
                 <tr><td>Sous-total</td><td id="fact-sous-total">0</td></tr>
                 <tr>
@@ -354,11 +344,23 @@
                     <td><strong id="fact-global">0</strong></td>
                 </tr>
             </table>
+
+            <div class="cash-under-amount-row">
+                <div class="cash-corner-box">
+                    <div class="cash-corner-stamp" onclick="document.getElementById('file-cash-facture').click()" title="Cliquer pour importer le sceau Payé Cash">
+                        <input type="file" id="file-cash-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-cash-facture')">
+                        <img id="img-cash-facture" src="" alt="Sceau Payé Cash" style="display:none;">
+                        <div id="badge-cash-facture" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
+                        <span class="no-print stamp-placeholder" id="placeholder-cash-facture">Sceau "Payé Cash"<br>(importer)</span>
+                    </div>
+                    <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('facture')">Tampon "PAYÉ CASH"</button>
+                </div>
+            </div>
         </div>
 
         <p class="montant-lettres"><em>Nous disons : <span id="fact-lettres"></span></em></p>
 
-        <!-- SIGNATURE SUPERPOSÉE SUR LE SCEAU DE LA MAISON -->
+        <!-- SIGNATURE DÉMARRANT AU MILIEU DU SCEAU AVEC TRANSPARENCE DANS LE SCEAU -->
         <div class="signature-section">
             <p class="date-droite">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
             <p>Pour DEMPI MOVING-ABI</p>
@@ -370,14 +372,14 @@
             <div class="signature-overlay-wrapper">
                 <div class="signature-stamp-stack">
                     <img id="img-sceau-facture" class="stamp-underlay" src="" alt="Sceau de la maison" style="display:none;">
-                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-facture">Zone Sceau + Signature<br>(importez le sceau ci-dessous puis signez ici)</span>
-                    <canvas id="canvas-facture" class="signature-pad-transparent" width="280" height="135"></canvas>
+                    <span class="no-print stamp-underlay-hint" id="placeholder-sceau-facture">Sceau maison + Signature<br>(la signature démarre au milieu du sceau)</span>
+                    <canvas id="canvas-facture" class="signature-pad-transparent" width="280" height="140"></canvas>
                 </div>
                 <div class="no-print signature-controls-bar">
                     <input type="file" id="file-sceau-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-facture')">
                     <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-facture').click()">📎 Sceau maison</button>
                     <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
-                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture')">Effacer signature</button>
+                    <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
                 </div>
             </div>
         </div>
