@@ -1,11 +1,11 @@
 {
-  "name": "DEMPI MOVING Devis & Facture",
+  "name": "DEMPI MOVING-ABI Devis, Livraison & Facture",
   "short_name": "DEMPI App",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#333333",
+  "theme_color": "#2c3e50",
   "icons": [
     {
       "src": "icons/icon-192x192.png",
