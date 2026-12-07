@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DEMPI MOVING - Devis & Facture</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+
+    <!-- Bouton Menu Hamburger -->
+    <div id="hamburger" class="no-print" onclick="toggleMenu()">☰</div>
+
+    <!-- Menu Caché -->
+    <div id="side-menu" class="no-print">
+        <h3>Navigation</h3>
+        <button class="tab-btn active" onclick="switchTab('devis', this)">📄 Module Devis</button>
+        <button class="tab-btn" onclick="switchTab('facture', this)">🧾 Module Facture</button>
+        <button class="btn-action" onclick="window.print()">🖨️ Aperçu / PDF</button>
+        
+        <hr>
+        <h4>Style de l'Entête</h4>
+        <label>Police : 
+            <select id="header-font" onchange="updateHeaderStyle()">
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Arial">Arial</option>
+                <option value="Arial Black">Arial Black</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Century Gothic">Century Gothic</option>
+                <option value="Franklin Gothic Medium">Franklin Gothic</option>
+                <option value="Bookman Old Style">Bookman</option>
+                <option value="Garamond">Garamond</option>
+            </select>
+        </label>
+        <label>Taille : <input type="number" id="header-size" value="26" min="10" max="50" oninput="updateHeaderStyle()"></label>
+        <label>Couleur : <input type="color" id="header-color" value="#333333" onchange="updateHeaderStyle()"></label>
+        <div style="display:flex; gap:10px; margin: 5px 0;">
+            <label><input type="checkbox" id="header-bold" onchange="updateHeaderStyle()"> Gras</label>
+            <label><input type="checkbox" id="header-italic" onchange="updateHeaderStyle()"> Italique</label>
+        </div>
+        <label>Style WordArt :
+            <select id="header-wordart" onchange="updateHeaderStyle()">
+                <option value="none">Normal</option>
+                <option value="wa-gradient">Dégradé</option>
+                <option value="wa-neon">Néon</option>
+                <option value="wa-3d">3D</option>
+                <option value="wa-outline">Contour</option>
+                <option value="wa-shadow">Ombre</option>
+            </select>
+        </label>
+
+        <hr>
+        <h4>Style du Tableau</h4>
+        <label>Police : 
+            <select id="table-font" onchange="updateTableStyle()">
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Arial">Arial</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Georgia">Georgia</option>
+            </select>
+        </label>
+        <label>Taille texte : <input type="number" id="table-size" value="14" min="8" max="24" oninput="updateTableStyle()"></label>
+        <label>Couleur texte : <input type="color" id="table-color" value="#000000" onchange="updateTableStyle()"></label>
+        <label>Couleur cases : <input type="color" id="table-cell-color" value="#ffffff"></label>
+        <button class="btn-action" onclick="toggleCellSelection()" id="btn-select-cells" style="background:#555;">Sélectionner des cases</button>
+        <button class="btn-action" onclick="applyCellColor()" style="background:#2196F3;">Colorier cases sélectionnées</button>
+    </div>
+
+    <!-- MODULE DEVIS -->
+    <div id="module-devis" class="document-container active">
+        <!-- EN-TÊTE MODIFIABLE (contenteditable="true" permet de cliquer et taper) -->
+        <header class="entete">
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche')">
+                <img id="img-gauche" src="icon-192x192.png" alt="Logo Gauche">
+            </div>
+            <div class="entete-centre header-target">
+                <h1 contenteditable="true">Agence de Publicité</h1>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING-ABI</h2>
+                <h3 contenteditable="true">ALL ART</h3>
+                <p contenteditable="true">N° Impôt : A1605507E &nbsp;|&nbsp; N° Compte bancaire 'FBNBank' : 3013014185411</p>
+                <p contenteditable="true">Tél : +24382 622 2264 - +24397 628 69 29 &nbsp;|&nbsp; Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+            </div>
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite')">
+                <img id="img-droite" src="icon-192x192.png" alt="Logo Droite">
+            </div>
+        </header>
+
+        <hr>
+
+        <!-- DISPOSITION D'ORIGINE RETROUVÉE -->
+        <div class="titre-section" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>DEVIS PROFORMA N° <input type="text" value="530" class="input-inline" style="width: 50px;"></h3>
+            <h3>Kananga, le <input type="date" class="input-inline"></h3>
+        </div>
+
+        <div class="travail-section" style="margin-top: 15px;">
+            <p style="margin-bottom: 5px;"><strong>TRAVAIL A REALISER :</strong> <input type="text" value="RAFRAICHISSEMENT BATIMENTS : MISE DE LA PEINTURE (INTERIEUR) KAMAYI" class="input-full"></p>
+            <p><strong>CLIENT :</strong> <input type="text" value="SOCOC" class="input-inline" style="width: 250px;"></p>
+        </div>
+
+        <table id="table-devis" class="custom-table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Qté</th>
+                    <th>LIBELLE</th>
+                    <th>P.U/ <select id="devise-devis" onchange="changeDevise('devis')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                    <th>P.T/ <span class="symbole-devise">$</span></th>
+                    <th class="no-print">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody-devis"></tbody>
+        </table>
+        <button class="no-print btn-add" onclick="ajouterLigne('devis')">+ Ajouter une ligne</button>
+
+        <div class="totaux-section">
+            <table class="table-totaux">
+                <tr><td>TOTAL</td><td id="dev-total">0</td></tr>
+                <tr>
+                    <td>MAINS D'ŒUVRE (%) <input type="number" id="dev-main-oeuvre-pct" value="20" style="width: 50px;" oninput="calculerTotaux('devis')"> %</td>
+                    <td><input type="number" id="dev-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
+                </tr>
+                <tr><td><strong>COUT GLOBAL</strong></td><td><strong id="dev-global">0</strong></td></tr>
+            </table>
+        </div>
+
+        <p class="montant-lettres"><em>Nous disons : <span id="dev-lettres"></span></em></p>
+
+        <!-- SIGNATURE DEVIS : CENTRÉE SOUS LE NOM -->
+        <div class="signature-section" style="text-align: center; margin-top: 40px;">
+            <p style="text-align: right;">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" class="input-inline"></p>
+            <div style="margin-top: 20px;">
+                <p style="font-weight: bold; font-style: italic; font-size: 18px;">
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 250px; font-weight: bold; font-style: italic; font-size: 18px;">
+                </p>
+                <div class="canvas-container" style="margin-top: 5px;">
+                    <canvas id="canvas-devis" class="signature-pad" width="300" height="120"></canvas>
+                    <button class="no-print clear-btn" onclick="clearCanvas('canvas-devis')">Effacer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE FACTURE -->
+    <div id="module-facture" class="document-container">
+        <header class="entete">
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-f')">
+                <img id="img-gauche-f" src="icon-192x192.png" alt="Logo Gauche">
+            </div>
+            <div class="entete-centre header-target">
+                <h1 contenteditable="true">Agence de Publicité</h1>
+                <h2 class="main-title" contenteditable="true">DEMPI MOVING</h2>
+                <h3 contenteditable="true">ALL ART</h3>
+                <p contenteditable="true">Tél : +24382 6222264 - +24397 628 69 29 &nbsp;|&nbsp; N° Compte FBNBank : 30130141854-11</p>
+                <p contenteditable="true">Email : dedickmpiana@gmail.com</p>
+                <p contenteditable="true"><em>Services rendus : Peintures (murale, bâtiment), portrait, sérigraphie (impression T-shirt, banderole, vareuse, cachet...), panneau de visibilité, menuiserie, maçonnerie</em></p>
+            </div>
+            <div class="logo-box">
+                <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-f')">
+                <img id="img-droite-f" src="icon-192x192.png" alt="Logo Droite">
+            </div>
+        </header>
+
+        <hr>
+        
+        <div class="titre-section" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>FACTURE N°<input type="text" value="923" class="input-inline" style="width: 60px;"></h3>
+            <h3>Kananga, le <input type="date" value="2022-10-01" class="input-inline"></h3>
+        </div>
+        
+        <div class="travail-section" style="margin-top: 15px;">
+            <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
+        </div>
+
+        <table id="table-facture" class="custom-table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Désignation</th>
+                    <th>unité</th>
+                    <th>Qté</th>
+                    <th>Ajout P.U en <select id="devise-facture" onchange="changeDevise('facture')"><option value="$">$</option><option value="FC">FC</option></select></th>
+                    <th>P.T en <span class="symbole-devise">$</span></th>
+                    <th class="no-print">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody-facture"></tbody>
+        </table>
+        <button class="no-print btn-add" onclick="ajouterLigne('facture')">+ Ajouter une ligne</button>
+
+        <div class="totaux-section">
+            <table class="table-totaux">
+                <tr><td>Sous-total</td><td id="fact-sous-total">0</td></tr>
+                <tr>
+                    <td>Main d'œuvre (%) <input type="number" id="fact-main-oeuvre-pct" value="10" style="width: 50px;" oninput="calculerTotaux('facture')"> %</td>
+                    <td><input type="number" id="fact-main-oeuvre-val" value="0" readonly style="background:#eee;"></td>
+                </tr>
+                <tr><td><strong>TOTAL A PAYER</strong></td><td><strong id="fact-global">0</strong></td></tr>
+            </table>
+        </div>
+
+        <p class="montant-lettres"><em>Nous disons : <span id="fact-lettres"></span></em></p>
+
+        <!-- SIGNATURE FACTURE : CENTRÉE SOUS LE NOM -->
+        <div class="signature-section" style="text-align: center; margin-top: 30px;">
+            <p style="text-align: right;">Fait à <input type="text" value="Kananga" class="input-inline" style="width: 100px;">, le <input type="date" value="2022-10-01" class="input-inline"></p>
+            <div style="margin-top: 20px;">
+                <p>Pour DEMPI MOVING</p>
+                <p>
+                    <input type="text" value="Dedick MPIANA" class="input-inline" style="text-align: center; width: 250px; font-weight: bold; font-style: italic; font-size: 18px;">
+                </p>
+                <p>Artiste décorateur sérigraphe</p>
+                
+                <div style="display: flex; justify-content: center; align-items: flex-start; gap: 30px; margin-top: 15px;">
+                    <!-- Signature -->
+                    <div class="canvas-container">
+                        <canvas id="canvas-facture" class="signature-pad" width="300" height="120"></canvas>
+                        <button class="no-print clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
+                    </div>
+                    <!-- Sceau -->
+                    <div class="stamp-area" onclick="document.getElementById('file-sceau').click()">
+                        <input type="file" id="file-sceau" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau')">
+                        <img id="img-sceau" src="" alt="Sceau" style="display:none;">
+                        <span class="no-print" id="stamp-placeholder">Cliquez pour<br>ajouter le sceau</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
