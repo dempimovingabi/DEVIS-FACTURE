@@ -7,7 +7,7 @@ function switchTab(tab, btnElement) {
     document.querySelectorAll('.document-container').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById('module-' + tab).classList.add('active');
-    if(btnElement) btnElement.classList.add('active');
+    if (btnElement) btnElement.classList.add('active');
     toggleMenu();
 }
 
@@ -27,8 +27,8 @@ function updateHeaderStyle() {
         el.style.fontWeight = isBold ? 'bold' : 'normal';
         el.style.fontStyle = isItalic ? 'italic' : 'normal';
         
-        el.className = 'main-title'; 
-        if(wordart !== 'none') el.classList.add(wordart);
+        el.className = 'main-title';
+        if (wordart !== 'none') el.classList.add(wordart);
     });
 }
 
@@ -51,7 +51,7 @@ function toggleCellSelection() {
     btn.style.background = isSelectingCells ? '#4CAF50' : '#555';
     
     document.querySelectorAll('.custom-table td').forEach(td => {
-        if(isSelectingCells) {
+        if (isSelectingCells) {
             td.addEventListener('click', selectCell);
         } else {
             td.removeEventListener('click', selectCell);
@@ -60,7 +60,7 @@ function toggleCellSelection() {
 }
 
 function selectCell(e) {
-    if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; 
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; 
     e.target.classList.toggle('selected-cell');
 }
 
@@ -75,11 +75,11 @@ function applyCellColor() {
 // --- IMPORTATION D'IMAGES ---
 function previewImage(input, imgId) {
     if (input.files && input.files[0]) {
-        var reader = new FileReader();
+        const reader = new FileReader();
         reader.onload = function (e) {
             const img = document.getElementById(imgId);
             img.src = e.target.result;
-            if(imgId === 'img-sceau') {
+            if (imgId === 'img-sceau') {
                 img.style.display = 'block';
                 document.getElementById('stamp-placeholder').style.display = 'none';
             }
@@ -95,6 +95,10 @@ let devisData = [
     { qte: 3, lib: "Sceaux latex PDF", pu: 55 }
 ];
 
+let livraisonData = [
+    { qte: 65, lib: "Fabrication des plaques de numérotation", livree: 65, commandee: 65 }
+];
+
 let factureData = [
     { lib: "Boîte Email blanc pour plinthes", unite: "Pce", qte: 27, pu: 2 },
     { lib: "Tonnelet latex blanc pour murs", unite: "Pce", qte: 5, pu: 10 }
@@ -103,58 +107,87 @@ let factureData = [
 function renderTable(type) {
     const tbody = document.getElementById(`tbody-${type}`);
     tbody.innerHTML = '';
-    const data = type === 'devis' ? devisData : factureData;
 
-    data.forEach((item, index) => {
-        const tr = document.createElement('tr');
-        if(type === 'devis') {
+    if (type === 'devis') {
+        devisData.forEach((item, index) => {
+            const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${index + 1}</td>
-                <td><input type="number" value="${item.qte}" onchange="updateLine('${type}', ${index}, 'qte', this.value)" style="width:50px; text-align:center;"></td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('${type}', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
-                <td><input type="number" value="${item.pu}" onchange="updateLine('${type}', ${index}, 'pu', this.value)" style="width:60px; text-align:center;"></td>
+                <td><input type="number" value="${item.qte}" onchange="updateLine('devis', ${index}, 'qte', this.value)" style="width:50px; text-align:center;"></td>
+                <td><input type="text" value="${item.lib}" onchange="updateLine('devis', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
+                <td><input type="number" value="${item.pu}" onchange="updateLine('devis', ${index}, 'pu', this.value)" style="width:60px; text-align:center;"></td>
                 <td class="pt-cell">${(item.qte * item.pu).toFixed(2)}</td>
-                <td class="no-print"><button class="btn-del" onclick="deleteLine('${type}', ${index})">X</button></td>
+                <td class="no-print"><button class="btn-del" onclick="deleteLine('devis', ${index})">X</button></td>
             `;
-        } else {
+            tbody.appendChild(tr);
+        });
+        calculerTotaux('devis');
+    } else if (type === 'livraison') {
+        livraisonData.forEach((item, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="number" value="${item.qte}" onchange="updateLine('livraison', ${index}, 'qte', this.value)" style="width:60px; text-align:center;"></td>
+                <td><input type="text" value="${item.lib}" onchange="updateLine('livraison', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
+                <td><input type="number" value="${item.livree}" onchange="updateLine('livraison', ${index}, 'livree', this.value)" style="width:65px; text-align:center;"></td>
+                <td><input type="number" value="${item.commandee}" onchange="updateLine('livraison', ${index}, 'commandee', this.value)" style="width:65px; text-align:center;"></td>
+                <td class="no-print"><button class="btn-del" onclick="deleteLine('livraison', ${index})">X</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } else {
+        factureData.forEach((item, index) => {
+            const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${index + 1}</td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('${type}', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
-                <td><input type="text" value="${item.unite}" onchange="updateLine('${type}', ${index}, 'unite', this.value)" style="width:40px; border:none; text-align:center; background:transparent;"></td>
-                <td><input type="number" value="${item.qte}" onchange="updateLine('${type}', ${index}, 'qte', this.value)" style="width:50px; text-align:center;"></td>
-                <td><input type="number" value="${item.pu}" onchange="updateLine('${type}', ${index}, 'pu', this.value)" style="width:60px; text-align:center;"></td>
+                <td><input type="text" value="${item.lib}" onchange="updateLine('facture', ${index}, 'lib', this.value)" style="width:100%; border:none; background:transparent;"></td>
+                <td><input type="text" value="${item.unite}" onchange="updateLine('facture', ${index}, 'unite', this.value)" style="width:45px; border:none; text-align:center; background:transparent;"></td>
+                <td><input type="number" value="${item.qte}" onchange="updateLine('facture', ${index}, 'qte', this.value)" style="width:50px; text-align:center;"></td>
+                <td><input type="number" value="${item.pu}" onchange="updateLine('facture', ${index}, 'pu', this.value)" style="width:60px; text-align:center;"></td>
                 <td class="pt-cell">${(item.qte * item.pu).toFixed(2)}</td>
-                <td class="no-print"><button class="btn-del" onclick="deleteLine('${type}', ${index})">X</button></td>
+                <td class="no-print"><button class="btn-del" onclick="deleteLine('facture', ${index})">X</button></td>
             `;
-        }
-        tbody.appendChild(tr);
-    });
+            tbody.appendChild(tr);
+        });
+        calculerTotaux('facture');
+    }
     
     if (isSelectingCells) {
         document.querySelectorAll('.custom-table td').forEach(td => td.addEventListener('click', selectCell));
     }
-    calculerTotaux(type);
 }
 
 function updateLine(type, index, field, value) {
-    const data = type === 'devis' ? devisData : factureData;
-    data[index][field] = (field === 'qte' || field === 'pu') ? parseFloat(value) || 0 : value;
-    const row = document.getElementById(`tbody-${type}`).children[index];
-    row.querySelector('.pt-cell').innerText = (data[index].qte * data[index].pu).toFixed(2);
-    calculerTotaux(type);
+    if (type === 'devis') {
+        devisData[index][field] = (field === 'qte' || field === 'pu') ? parseFloat(value) || 0 : value;
+        const row = document.getElementById('tbody-devis').children[index];
+        row.querySelector('.pt-cell').innerText = (devisData[index].qte * devisData[index].pu).toFixed(2);
+        calculerTotaux('devis');
+    } else if (type === 'livraison') {
+        livraisonData[index][field] = (field === 'lib') ? value : (parseFloat(value) || 0);
+    } else {
+        factureData[index][field] = (field === 'qte' || field === 'pu') ? parseFloat(value) || 0 : value;
+        const row = document.getElementById('tbody-facture').children[index];
+        row.querySelector('.pt-cell').innerText = (factureData[index].qte * factureData[index].pu).toFixed(2);
+        calculerTotaux('facture');
+    }
 }
 
 function ajouterLigne(type) {
-    const data = type === 'devis' ? devisData : factureData;
-    if(type === 'devis') data.push({ qte: 1, lib: "Nouvel article", pu: 0 });
-    else data.push({ lib: "Nouvel article", unite: "Pce", qte: 1, pu: 0 });
+    if (type === 'devis') {
+        devisData.push({ qte: 1, lib: "Nouvel article", pu: 0 });
+    } else if (type === 'livraison') {
+        livraisonData.push({ qte: 1, lib: "Nouvel article livré", livree: 1, commandee: 1 });
+    } else {
+        factureData.push({ lib: "Nouvel article", unite: "Pce", qte: 1, pu: 0 });
+    }
     renderTable(type);
 }
 
 function deleteLine(type, index) {
-    if(confirm("Voulez-vous vraiment supprimer cette ligne ?")) {
-        const data = type === 'devis' ? devisData : factureData;
-        data.splice(index, 1);
+    if (confirm("Voulez-vous vraiment supprimer cette ligne ?")) {
+        if (type === 'devis') devisData.splice(index, 1);
+        else if (type === 'livraison') livraisonData.splice(index, 1);
+        else factureData.splice(index, 1);
         renderTable(type);
     }
 }
@@ -174,7 +207,7 @@ function calculerTotaux(type) {
 
     const totalGlobal = sousTotal + mainOeuvreVal;
 
-    if(type === 'devis') {
+    if (type === 'devis') {
         document.getElementById('dev-total').innerText = sousTotal.toFixed(2);
         document.getElementById('dev-global').innerText = totalGlobal.toFixed(2);
     } else {
@@ -280,14 +313,19 @@ function clearCanvas(canvasId) {
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
     renderTable('devis');
+    renderTable('livraison');
     renderTable('facture');
     
     initSignature('canvas-devis');
+    initSignature('canvas-livraison-reception');
+    initSignature('canvas-livraison-envoi');
     initSignature('canvas-facture');
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/DEVIS-FACTURE-/sw.js').catch(err => console.log('SW Error', err));
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('SW enregistré :', reg.scope))
+                .catch(err => console.log('SW Error :', err));
         });
     }
 });
