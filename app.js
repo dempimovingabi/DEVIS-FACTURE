@@ -11,6 +11,18 @@ function switchTab(tab, btnElement) {
     toggleMenu();
 }
 
+// --- COULEUR DE LA SIGNATURE ---
+let currentSignatureColor = '#0b3d91';
+
+function updateSignatureColor(color) {
+    currentSignatureColor = color;
+    const menuPicker = document.getElementById('signature-color');
+    if (menuPicker) menuPicker.value = color;
+    document.querySelectorAll('.sig-color-picker').forEach(picker => {
+        picker.value = color;
+    });
+}
+
 // --- APERÇU & OPTIONS D'IMPRESSION ---
 function openPrintPreview() {
     const panel = document.getElementById('print-options-panel');
@@ -113,13 +125,15 @@ function previewImage(input, imgId) {
                 'img-sceau-devis': 'placeholder-sceau-devis',
                 'img-sceau-livraison': 'placeholder-sceau-livraison',
                 'img-sceau-facture': 'placeholder-sceau-facture',
-                'img-cash-devis': 'placeholder-cash-devis',
-                'img-cash-livraison': 'placeholder-cash-livraison',
                 'img-cash-facture': 'placeholder-cash-facture'
             };
             if (placeholderMap[imgId]) {
                 const ph = document.getElementById(placeholderMap[imgId]);
                 if (ph) ph.style.display = 'none';
+            }
+            if (imgId === 'img-cash-facture') {
+                const badge = document.getElementById('badge-cash-facture');
+                if (badge) badge.style.display = 'none';
             }
         };
         reader.readAsDataURL(input.files[0]);
@@ -129,13 +143,16 @@ function previewImage(input, imgId) {
 function toggleCashBadge(moduleName) {
     const badge = document.getElementById(`badge-cash-${moduleName}`);
     const ph = document.getElementById(`placeholder-cash-${moduleName}`);
+    const img = document.getElementById(`img-cash-${moduleName}`);
     if (!badge) return;
+
     const isVisible = badge.style.display !== 'none';
     badge.style.display = isVisible ? 'none' : 'block';
-    if (ph && !isVisible) ph.style.display = 'none';
-    else if (ph && isVisible) {
-        const img = document.getElementById(`img-cash-${moduleName}`);
-        if (!img || !img.src || img.style.display === 'none') ph.style.display = 'block';
+    if (!isVisible) {
+        if (ph) ph.style.display = 'none';
+        if (img) img.style.display = 'none';
+    } else if (ph && (!img || !img.getAttribute('src'))) {
+        ph.style.display = 'block';
     }
 }
 
@@ -316,16 +333,12 @@ function convertirEntier(n) {
     return n.toString();
 }
 
-// --- SIGNATURE TACTILE ---
+// --- SIGNATURE TACTILE EN TRANSPARENCE ---
 function initSignature(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     let drawing = false;
-
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#000';
 
     const getPos = (e) => {
         const rect = canvas.getBoundingClientRect();
@@ -341,9 +354,28 @@ function initSignature(canvasId) {
         };
     };
 
-    const start = (e) => { e.preventDefault(); drawing = true; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); };
-    const move = (e) => { e.preventDefault(); if (!drawing) return; const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); };
-    const end = (e) => { e.preventDefault(); drawing = false; };
+    const start = (e) => {
+        e.preventDefault();
+        drawing = true;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = currentSignatureColor;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+    };
+    const move = (e) => {
+        e.preventDefault();
+        if (!drawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+    };
+    const end = (e) => {
+        e.preventDefault();
+        drawing = false;
+    };
 
     canvas.addEventListener('mousedown', start);
     canvas.addEventListener('mousemove', move);
