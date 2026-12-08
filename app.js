@@ -60,7 +60,10 @@ function openAuthModal(mode) {
     const feedback = document.getElementById('subpanel-feedback');
 
     if (!box) return;
-    if (feedback) feedback.style.display = 'none';
+    if (feedback) {
+        feedback.innerText = '';
+        feedback.style.display = 'none';
+    }
     box.style.display = 'block';
 
     if (mode === 'forgot') {
@@ -85,10 +88,11 @@ function confirmForgotPassword(resetToDefault) {
     const feedback = document.getElementById('subpanel-feedback');
     const successBanner = document.getElementById('login-success');
     const errorBanner = document.getElementById('login-error');
+    const pinField = document.getElementById('login-pin');
 
     if (resetToDefault) {
         setStoredPassword(DEFAULT_ACCESS_CODE);
-        document.getElementById('login-pin').value = DEFAULT_ACCESS_CODE;
+        if (pinField) pinField.value = DEFAULT_ACCESS_CODE;
         if (feedback) {
             feedback.innerText = `Code réinitialisé par défaut : ${DEFAULT_ACCESS_CODE}`;
             feedback.style.display = 'block';
@@ -101,7 +105,8 @@ function confirmForgotPassword(resetToDefault) {
         return;
     }
 
-    const newPin = document.getElementById('reset-new-pin').value.trim();
+    const resetInput = document.getElementById('reset-new-pin');
+    const newPin = resetInput ? resetInput.value.trim() : '';
     if (!newPin || newPin.length < 3) {
         if (feedback) {
             feedback.innerText = "Entrez au moins 3 caractères pour le nouveau mot de passe.";
@@ -111,8 +116,9 @@ function confirmForgotPassword(resetToDefault) {
     }
 
     setStoredPassword(newPin);
-    document.getElementById('reset-new-pin').value = '';
-    document.getElementById('login-pin').value = newPin;
+    if (resetInput) resetInput.value = '';
+    if (pinField) pinField.value = newPin;
+
     if (feedback) {
         feedback.innerText = "Nouveau mot de passe enregistré ! Cliquez sur Se connecter.";
         feedback.style.display = 'block';
@@ -125,12 +131,17 @@ function confirmForgotPassword(resetToDefault) {
 }
 
 function confirmChangePassword() {
-    const currentVal = document.getElementById('current-pin-input').value.trim();
-    const newVal = document.getElementById('new-pin-input').value.trim();
-    const confirmVal = document.getElementById('confirm-pin-input').value.trim();
+    const currentInput = document.getElementById('current-pin-input');
+    const newInput = document.getElementById('new-pin-input');
+    const confirmInput = document.getElementById('confirm-pin-input');
     const feedback = document.getElementById('subpanel-feedback');
     const successBanner = document.getElementById('login-success');
     const errorBanner = document.getElementById('login-error');
+    const pinField = document.getElementById('login-pin');
+
+    const currentVal = currentInput ? currentInput.value.trim() : '';
+    const newVal = newInput ? newInput.value.trim() : '';
+    const confirmVal = confirmInput ? confirmInput.value.trim() : '';
 
     const activeCode = getStoredPassword();
     if (currentVal !== activeCode) {
@@ -156,10 +167,10 @@ function confirmChangePassword() {
     }
 
     setStoredPassword(newVal);
-    document.getElementById('current-pin-input').value = '';
-    document.getElementById('new-pin-input').value = '';
-    document.getElementById('confirm-pin-input').value = '';
-    document.getElementById('login-pin').value = newVal;
+    if (currentInput) currentInput.value = '';
+    if (newInput) newInput.value = '';
+    if (confirmInput) confirmInput.value = '';
+    if (pinField) pinField.value = newVal;
 
     if (feedback) {
         feedback.innerText = "Mot de passe changé avec succès !";
@@ -301,7 +312,7 @@ function goBack() {
     }
 }
 
-(function initSwipeGestures() {
+function initSwipeGestures() {
     let startX = 0;
     let startY = 0;
     let tracking = false;
@@ -326,7 +337,7 @@ function goBack() {
         const deltaX = endX - startX;
         const deltaY = endY - startY;
 
-        if (Math.abs(deltaX) < 65 || Math.abs(deltaX) < Math.abs(deltaY) * 1.4) return;
+        if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
 
         const appShell = document.getElementById('app-shell');
         if (!appShell || appShell.style.display === 'none') return;
@@ -346,7 +357,7 @@ function goBack() {
             }
         }
     }, { passive: true });
-})();
+}
 
 // --- NUMÉROTATION SUIVANTE & RÉINITIALISATION ---
 function incrementDocumentNumber() {
@@ -505,21 +516,29 @@ function onHeaderWordArtChange() {
 }
 
 function updateHeaderStyle() {
-    const font = document.getElementById('header-font').value;
-    const sizeVal = parseFloat(document.getElementById('header-size').value) || 26;
-    const color = document.getElementById('header-color').value;
-    const isBold = document.getElementById('header-bold').checked;
-    const isItalic = document.getElementById('header-italic').checked;
-    const wordart = document.getElementById('header-wordart').value;
-    const isGradient = wordart.startsWith('wa-grad-');
+    const fontEl = document.getElementById('header-font');
+    const sizeEl = document.getElementById('header-size');
+    const colorEl = document.getElementById('header-color');
+    const boldEl = document.getElementById('header-bold');
+    const italicEl = document.getElementById('header-italic');
+    const wordartEl = document.getElementById('header-wordart');
+
+    if (!fontEl || !sizeEl || !colorEl || !boldEl || !italicEl || !wordartEl) return;
+
+    const font = fontEl.value;
+    const sizeVal = parseFloat(sizeEl.value) || 26;
+    const color = colorEl.value;
+    const isBold = boldEl.checked;
+    const isItalic = italicEl.checked;
+    const wordart = wordartEl.value;
 
     if (wordart === 'wa-grad-custom') {
-        const c1 = document.getElementById('grad-c1').value;
-        const c2 = document.getElementById('grad-c2').value;
-        const c3 = document.getElementById('grad-c3').value;
-        const c4 = document.getElementById('grad-c4').value;
-        const angle = document.getElementById('grad-angle').value;
-        const hasShadow = document.getElementById('grad-shadow').checked;
+        const c1 = document.getElementById('grad-c1')?.value || '#7e22ce';
+        const c2 = document.getElementById('grad-c2')?.value || '#2563eb';
+        const c3 = document.getElementById('grad-c3')?.value || '#16a34a';
+        const c4 = document.getElementById('grad-c4')?.value || '#f97316';
+        const angle = document.getElementById('grad-angle')?.value || '90deg';
+        const hasShadow = document.getElementById('grad-shadow')?.checked !== false;
 
         document.documentElement.style.setProperty(
             '--custom-grad-bg',
@@ -990,6 +1009,26 @@ function clearCanvas(canvasId) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
+function bindControls() {
+    document.getElementById('btn-forgot-pwd')?.addEventListener('click', () => openAuthModal('forgot'));
+    document.getElementById('btn-change-pwd')?.addEventListener('click', () => openAuthModal('change'));
+    document.getElementById('btn-close-auth-modal')?.addEventListener('click', closeAuthModal);
+    document.getElementById('btn-save-forgot-pin')?.addEventListener('click', () => confirmForgotPassword(false));
+    document.getElementById('btn-reset-default-pin')?.addEventListener('click', () => confirmForgotPassword(true));
+    document.getElementById('btn-confirm-change-pin')?.addEventListener('click', confirmChangePassword);
+
+    document.getElementById('header-wordart')?.addEventListener('change', onHeaderWordArtChange);
+    ['grad-c1', 'grad-c2', 'grad-c3', 'grad-c4'].forEach(id => {
+        const el = document.getElementById(id);
+        el?.addEventListener('input', updateHeaderStyle);
+        el?.addEventListener('change', updateHeaderStyle);
+    });
+    document.getElementById('grad-angle')?.addEventListener('change', updateHeaderStyle);
+    document.getElementById('grad-shadow')?.addEventListener('change', updateHeaderStyle);
+    document.getElementById('header-bold')?.addEventListener('change', updateHeaderStyle);
+    document.getElementById('header-italic')?.addEventListener('change', updateHeaderStyle);
+}
+
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
     const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
@@ -997,6 +1036,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkExistingSession();
     loadDrafts();
+    bindControls();
+    initSwipeGestures();
     toggleCustomGradientBox();
     updateHeaderStyle();
 
