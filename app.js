@@ -1,9 +1,46 @@
-// --- PRÉCHARGEMENT INSTANTANÉ DES LOGOS ---
+// --- LOGOS INSTANTANÉS (CACHE MÉMOIRE + SVG/PNG SECOURS IMMÉDIAT) ---
 const DEFAULT_LOGO_SRC = 'icons/icon-192x192.png';
-const preloadedLogo = new Image();
-preloadedLogo.src = DEFAULT_LOGO_SRC;
-if (preloadedLogo.decode) {
-    preloadedLogo.decode().catch(() => {});
+const INSTANT_FALLBACK_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">' +
+    '<rect width="128" height="128" rx="18" fill="#1e293b"/>' +
+    '<text x="64" y="58" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="22" font-weight="bold">DEMPI</text>' +
+    '<text x="64" y="84" text-anchor="middle" fill="#38bdf8" font-family="Arial,sans-serif" font-size="14" font-weight="bold">ALL ART</text>' +
+    '</svg>'
+);
+
+let cachedLogoDataUrl = INSTANT_FALLBACK_LOGO;
+
+function hydrateAllLogosInstant() {
+    document.querySelectorAll('.logo-box img, .auth-brand img, .home-hero-logo').forEach(img => {
+        img.decoding = 'sync';
+        img.loading = 'eager';
+        if (!img.getAttribute('src')) {
+            img.src = cachedLogoDataUrl;
+        }
+        img.onerror = function () {
+            if (this.src !== cachedLogoDataUrl) {
+                this.src = cachedLogoDataUrl;
+            }
+        };
+    });
+
+    const probe = new Image();
+    probe.onload = function () {
+        try {
+            const c = document.createElement('canvas');
+            c.width = probe.naturalWidth || 128;
+            c.height = probe.naturalHeight || 128;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(probe, 0, 0);
+            cachedLogoDataUrl = c.toDataURL('image/png');
+            document.querySelectorAll('.auto-logo').forEach(img => {
+                if (!img.dataset.customUploaded) {
+                    img.src = cachedLogoDataUrl;
+                }
+            });
+        } catch (e) {}
+    };
+    probe.src = DEFAULT_LOGO_SRC;
 }
 
 // --- MODE CLAIR / SOMBRE ---
@@ -37,6 +74,8 @@ const DEFAULT_ACCESS_CODE = '1234';
 const PASSWORD_KEY = 'dempi_access_code_v1';
 const SESSION_KEY = 'dempi_session_v1';
 const STORAGE_KEY = 'dempi_drafts_v1';
+const STAMPS_LIB_KEY = 'dempi_saved_stamps_v1';
+const ARCHIVES_KEY = 'dempi_archives_v1';
 
 function getStoredPassword() {
     try {
@@ -219,6 +258,7 @@ function showApp(userName) {
     document.getElementById('app-shell').style.display = 'block';
     document.getElementById('active-user-display').innerText = userName;
     document.getElementById('home-user-name').innerText = userName;
+    hydrateAllLogosInstant();
 }
 
 function logoutApp() {
@@ -226,6 +266,7 @@ function logoutApp() {
     sessionStorage.removeItem(SESSION_KEY);
     document.getElementById('side-menu').classList.remove('open');
     closePrintPreview();
+    closeStampPicker();
     document.getElementById('app-shell').style.display = 'none';
     document.getElementById('login-screen').style.display = 'flex';
     document.getElementById('login-pin').value = '';
@@ -244,6 +285,278 @@ function checkExistingSession() {
     }
     document.getElementById('login-screen').style.display = 'flex';
     document.getElementById('app-shell').style.display = 'none';
+}
+
+// --- BIBLIOTHÈQUE DE SCEAUX ENREGISTRÉS DANS L'APPLICATION ---
+let savedStamps = [];
+let targetStampImgId = null;
+
+function loadSavedStamps() {
+    try {
+        const raw = localStorage.getItem(STAMPS_LIB_KEY);
+        savedStamps = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        savedStamps = [];
+    }
+    renderSavedStampsMenu();
+}
+
+function persistSavedStamps() {
+    try {
+        localStorage.setItem(STAMPS_LIB_KEY, JSON.stringify(savedStamps));
+    } catch (e) {
+        alert("Espace de stockage local saturé pour les images de sceaux.");
+    }
+}
+
+function saveNewStampToLibrary(input) {
+    if (!input.files || !input.files[0]) return;
+    const nameField = document.getElementById('new-stamp-name');
+    const customName = (nameField && nameField.value.trim()) || `Sceau ${savedStamps.length + 1}`;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        savedStamps.push({
+            id: 'stamp_' + Date.now(),
+            name: customName,
+            dataUrl: e.target.result
+        });
+        persistSavedStamps();
+        renderSavedStampsMenu();
+        if (nameField) nameField.value = '';
+        input.value = '';
+    };
+    reader.readAsDataURL(input.files[0]);
+}
+
+function deleteSavedStamp(id) {
+    savedStamps = savedStamps.filter(s => s.id !== id);
+    persistSavedStamps();
+    renderSavedStampsMenu();
+}
+
+function renderSavedStampsMenu() {
+    const box = document.getElementById('saved-stamps-list');
+    if (!box) return;
+    if (!savedStamps.length) {
+        box.innerHTML = '<div style="font-size:11px; color:#64748b;">Aucun sceau enregistré.</div>';
+        return;
+    }
+    box.innerHTML = savedStamps.map(stamp => `
+        <div class="saved-stamp-item">
+            <img src="${stamp.dataUrl}" alt="${stamp.name}">
+            <span title="${stamp.name}">${stamp.name}</span>
+            <button type="button" class="stamp-del-btn" onclick="deleteSavedStamp('${stamp.id}')">✕</button>
+        </div>
+    `).join('');
+}
+
+function openStampPicker(imgId) {
+    targetStampImgId = imgId;
+    const modal = document.getElementById('stamp-picker-modal');
+    const grid = document.getElementById('stamp-picker-grid');
+    if (!modal || !grid) return;
+
+    if (!savedStamps.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1; font-size:12px; text-align:center; padding:12px;">Aucun sceau enregistré dans l\'application. Ouvrez le menu ☰ → « Sceaux Enregistrés (App) » pour en ajouter.</div>';
+    } else {
+        grid.innerHTML = savedStamps.map(stamp => `
+            <button type="button" class="stamp-picker-item" onclick="applySavedStamp('${stamp.id}')">
+                <img src="${stamp.dataUrl}" alt="${stamp.name}">
+                <span>${stamp.name}</span>
+            </button>
+        `).join('');
+    }
+    modal.style.display = 'flex';
+}
+
+function closeStampPicker() {
+    const modal = document.getElementById('stamp-picker-modal');
+    if (modal) modal.style.display = 'none';
+    targetStampImgId = null;
+}
+
+function applySavedStamp(stampId) {
+    const stamp = savedStamps.find(s => s.id === stampId);
+    if (!stamp || !targetStampImgId) return;
+
+    const img = document.getElementById(targetStampImgId);
+    if (img) {
+        img.src = stamp.dataUrl;
+        img.style.display = 'block';
+    }
+
+    const placeholderMap = {
+        'img-sceau-devis': 'placeholder-sceau-devis',
+        'img-sceau-livraison': 'placeholder-sceau-livraison',
+        'img-sceau-fp': 'placeholder-sceau-fp',
+        'img-sceau-facture': 'placeholder-sceau-facture',
+        'img-sceau-fa': 'placeholder-sceau-fa',
+        'img-sceau-fs': 'placeholder-sceau-fs',
+        'img-sceau-pl': 'placeholder-sceau-pl'
+    };
+    const phId = placeholderMap[targetStampImgId];
+    if (phId) {
+        const ph = document.getElementById(phId);
+        if (ph) ph.style.display = 'none';
+    }
+
+    closeStampPicker();
+}
+
+// --- ARCHIVAGE DES DOCUMENTS TRAVAILLÉS / IMPRIMÉS ---
+let archivedDocuments = [];
+let activeArchiveFilter = 'all';
+
+const MODULE_LABELS = {
+    'devis': 'Devis',
+    'livraison': 'Bon de Livraison',
+    'facture-proforma': 'Facture Proforma',
+    'facture': 'Facture',
+    'facture-ajout': 'Facture Ajout',
+    'facture-solde': 'Facture Solde',
+    'planning': 'Planning des Travaux'
+};
+
+function loadArchives() {
+    try {
+        const raw = localStorage.getItem(ARCHIVES_KEY);
+        archivedDocuments = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        archivedDocuments = [];
+    }
+    updateArchiveCounters();
+    renderArchivesList();
+}
+
+function persistArchives() {
+    try {
+        localStorage.setItem(ARCHIVES_KEY, JSON.stringify(archivedDocuments));
+    } catch (e) {
+        alert("Mémoire d'archivage pleine. Supprimez d'anciennes archives.");
+    }
+    updateArchiveCounters();
+}
+
+function updateArchiveCounters() {
+    const count = archivedDocuments.length;
+    const menuCounter = document.getElementById('menu-archive-count');
+    if (menuCounter) menuCounter.innerText = count;
+    document.querySelectorAll('.archive-count-badge').forEach(el => {
+        el.innerText = count;
+    });
+}
+
+function archiveCurrentDocument() {
+    if (!MODULE_LABELS[currentActiveModule]) {
+        alert("Ouvrez un document (Devis, Facture, Bon de livraison, Planning...) avant d'archiver.");
+        return;
+    }
+
+    const container = document.getElementById('module-' + currentActiveModule);
+    const numInput = container?.querySelector('.doc-num-input');
+    const docNum = numInput ? numInput.value.trim() : '';
+    const clientInput = container?.querySelector('.travail-section input');
+    const clientOrWork = clientInput ? clientInput.value.trim() : MODULE_LABELS[currentActiveModule];
+
+    const dataByType = {
+        'devis': devisData,
+        'livraison': livraisonData,
+        'facture-proforma': factureProformaData,
+        'facture': factureData,
+        'facture-ajout': factureAjoutData,
+        'facture-solde': factureSoldeData
+    };
+
+    const fieldValues = {};
+    container?.querySelectorAll('input, select').forEach((el, i) => {
+        if (el.type !== 'file') {
+            fieldValues[`f_${i}`] = el.value;
+        }
+    });
+
+    const record = {
+        id: 'arc_' + Date.now(),
+        type: currentActiveModule,
+        typeLabel: MODULE_LABELS[currentActiveModule],
+        docNumber: docNum || '-',
+        summary: clientOrWork || MODULE_LABELS[currentActiveModule],
+        archivedAt: new Date().toLocaleString('fr-FR'),
+        rows: dataByType[currentActiveModule] ? JSON.parse(JSON.stringify(dataByType[currentActiveModule])) : [],
+        fieldValues
+    };
+
+    archivedDocuments.unshift(record);
+    persistArchives();
+    renderArchivesList();
+    alert(`Document archivé : ${record.typeLabel} ${record.docNumber !== '-' ? 'N° ' + record.docNumber : ''}`);
+}
+
+function loadArchivedDocument(id) {
+    const record = archivedDocuments.find(a => a.id === id);
+    if (!record) return;
+
+    if (record.type === 'devis') devisData = JSON.parse(JSON.stringify(record.rows || []));
+    if (record.type === 'livraison') livraisonData = JSON.parse(JSON.stringify(record.rows || []));
+    if (record.type === 'facture-proforma') factureProformaData = JSON.parse(JSON.stringify(record.rows || []));
+    if (record.type === 'facture') factureData = JSON.parse(JSON.stringify(record.rows || []));
+    if (record.type === 'facture-ajout') factureAjoutData = JSON.parse(JSON.stringify(record.rows || []));
+    if (record.type === 'facture-solde') factureSoldeData = JSON.parse(JSON.stringify(record.rows || []));
+
+    const container = document.getElementById('module-' + record.type);
+    if (container && record.fieldValues) {
+        container.querySelectorAll('input, select').forEach((el, i) => {
+            if (el.type !== 'file' && Object.prototype.hasOwnProperty.call(record.fieldValues, `f_${i}`)) {
+                el.value = record.fieldValues[`f_${i}`];
+            }
+        });
+    }
+
+    if (MODULE_LABELS[record.type]) {
+        renderTable(record.type);
+    }
+    saveDrafts();
+    switchTab(record.type);
+}
+
+function deleteArchivedDocument(id) {
+    if (!confirm("Supprimer cette archive ?")) return;
+    archivedDocuments = archivedDocuments.filter(a => a.id !== id);
+    persistArchives();
+    renderArchivesList();
+}
+
+function filterArchives(type, btn) {
+    activeArchiveFilter = type;
+    document.querySelectorAll('.archive-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderArchivesList();
+}
+
+function renderArchivesList() {
+    const listEl = document.getElementById('archives-list');
+    if (!listEl) return;
+
+    const items = activeArchiveFilter === 'all'
+        ? archivedDocuments
+        : archivedDocuments.filter(a => a.type === activeArchiveFilter);
+
+    if (!items.length) {
+        listEl.innerHTML = '<div class="archive-empty">Aucun document archivé dans cette catégorie. Utilisez le bouton <strong>🗄️ Archiver</strong> sur un document pour le classer ici.</div>';
+        return;
+    }
+
+    listEl.innerHTML = items.map(item => `
+        <div class="archive-card">
+            <span class="archive-card-type">${item.typeLabel}</span>
+            <h4 class="archive-card-title">${item.docNumber !== '-' ? 'N° ' + item.docNumber : item.typeLabel}</h4>
+            <div class="archive-card-meta">${item.summary}</div>
+            <div class="archive-card-meta">Classé le : ${item.archivedAt}</div>
+            <div class="archive-card-actions">
+                <button type="button" class="archive-load-btn" onclick="loadArchivedDocument('${item.id}')">📂 Ouvrir</button>
+                <button type="button" class="archive-del-btn" onclick="deleteArchivedDocument('${item.id}')">🗑️</button>
+            </div>
+        </div>
+    `).join('');
 }
 
 // --- NAVIGATION, HISTORIQUE, BOUTON RETOUR & GESTE TACTILE (SWIPE GAUCHE/DROITE) ---
@@ -271,6 +584,7 @@ function activateModuleView(tab) {
     });
     const targetEl = document.getElementById('module-' + tab);
     if (targetEl) targetEl.classList.add('active');
+    if (tab === 'archives') renderArchivesList();
     document.getElementById('side-menu').classList.remove('open');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -287,6 +601,12 @@ function openModuleFromHome(tab) {
 }
 
 function goBack() {
+    const stampModal = document.getElementById('stamp-picker-modal');
+    if (stampModal && stampModal.style.display !== 'none') {
+        closeStampPicker();
+        return;
+    }
+
     const menu = document.getElementById('side-menu');
     if (menu && menu.classList.contains('open')) {
         menu.classList.remove('open');
@@ -622,6 +942,7 @@ function previewImage(input, imgId) {
             const img = document.getElementById(imgId);
             img.src = e.target.result;
             img.style.display = 'block';
+            img.dataset.customUploaded = '1';
 
             const placeholderMap = {
                 'img-sceau-devis': 'placeholder-sceau-devis',
@@ -1031,22 +1352,19 @@ function bindControls() {
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
+    hydrateAllLogosInstant();
+
     const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
     applyThemeMode(savedTheme);
 
     checkExistingSession();
     loadDrafts();
+    loadSavedStamps();
+    loadArchives();
     bindControls();
     initSwipeGestures();
     toggleCustomGradientBox();
     updateHeaderStyle();
-
-    document.querySelectorAll('.logo-box img').forEach(img => {
-        if (!img.getAttribute('src')) {
-            img.src = DEFAULT_LOGO_SRC;
-        }
-        img.decoding = 'sync';
-    });
 
     renderTable('devis');
     renderTable('livraison');
