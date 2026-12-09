@@ -22,7 +22,7 @@
             </div>
 
             <div class="auth-brand">
-                <img src="icons/icon-192x192.png" alt="Logo DEMPI MOVING-ABI" decoding="sync">
+                <img class="brand-logo-img" src="icons/icon-192x192.png" alt="Logo DEMPI MOVING-ABI" decoding="sync">
                 <h1>DEMPI MOVING-ABI</h1>
                 <p class="auth-subtitle">ALL ART • Espace Professionnel</p>
             </div>
@@ -61,7 +61,6 @@
                     <button type="button" id="btn-close-auth-modal" class="auth-close-mini">✕</button>
                 </div>
 
-                <!-- Mode Mot de passe oublié -->
                 <div id="forgot-password-panel" style="display:none;">
                     <p class="auth-help-text">
                         Entrez un nouveau code d'accès ou rétablissez le code par défaut (<strong>1234</strong>).
@@ -76,7 +75,6 @@
                     </div>
                 </div>
 
-                <!-- Mode Changer mot de passe -->
                 <div id="change-password-panel" style="display:none;">
                     <div class="form-group">
                         <label for="current-pin-input">Mot de passe actuel</label>
@@ -105,11 +103,12 @@
     <!-- APPLICATION PRINCIPALE (APRÈS CONNEXION) -->
     <div id="app-shell" style="display:none;">
 
-        <!-- Barre supérieure fixe : Menu, Retour, Mode Clair/Sombre, Déconnexion -->
+        <!-- Barre supérieure fixe -->
         <header id="top-action-bar" class="no-print">
             <div class="top-bar-left">
                 <button type="button" id="hamburger" onclick="toggleMenu()" title="Menu">☰</button>
                 <button type="button" id="btn-back-top" class="top-bar-btn" onclick="goBack()" title="Retour">← Retour</button>
+                <button type="button" id="btn-archive-top" class="top-bar-btn top-archive-btn" onclick="archiveCurrentDocument()" title="Archiver le document actif">🗄️ Archiver</button>
             </div>
             <div class="top-bar-right">
                 <button type="button" id="btn-theme-top" class="top-bar-btn" onclick="toggleThemeMode()" title="Changer la luminosité">
@@ -149,11 +148,22 @@
             <button class="tab-btn" onclick="switchTab('facture-ajout', this)">➕ Facture Ajout</button>
             <button class="tab-btn" onclick="switchTab('facture-solde', this)">💳 Facture Solde</button>
             <button class="tab-btn" onclick="switchTab('planning', this)">🗓️ Planning des Travaux</button>
+            <button class="tab-btn" onclick="switchTab('archives', this)">🗄️ Archives (<span id="menu-archive-count">0</span>)</button>
 
+            <button class="btn-archive-action" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
             <button class="btn-action" onclick="openPrintPreview()">🖨️ Aperçu / PDF</button>
             <button type="button" class="btn-secondary-action" onclick="incrementDocumentNumber()">🔢 Numéro suivant (+1)</button>
             <button type="button" class="btn-danger-action" onclick="resetCurrentModule()">♻️ Réinitialiser le module</button>
-            
+
+            <hr>
+            <h4>Sceaux Enregistrés (App)</h4>
+            <div class="saved-stamps-box">
+                <input type="file" id="new-stamp-file" accept="image/*" style="display:none;" onchange="saveNewStampToLibrary(this)">
+                <input type="text" id="new-stamp-name" placeholder="Nom du sceau (ex: Maison)" class="stamp-name-input">
+                <button type="button" class="btn-secondary-action" onclick="document.getElementById('new-stamp-file').click()">➕ Enregistrer un sceau</button>
+                <div id="saved-stamps-list" class="saved-stamps-list"></div>
+            </div>
+
             <hr>
             <h4>Style de la Signature</h4>
             <label>Couleur stylo : <input type="color" id="signature-color" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
@@ -199,7 +209,6 @@
                 </select>
             </label>
 
-            <!-- Bloc Personnalisation manuelle des couleurs de dégradé -->
             <div id="custom-gradient-box" class="custom-gradient-panel" style="display:none;">
                 <div class="custom-grad-title">🎨 Choisir mes couleurs de dégradé</div>
                 <label>Couleur 1 : <input type="color" id="grad-c1" value="#7e22ce"></label>
@@ -234,7 +243,7 @@
             <button class="btn-action" onclick="applyCellColor()" style="background:#2196F3;">Colorier cases sélectionnées</button>
         </div>
 
-        <!-- TABLEAU D'OPTIONS D'IMPRESSION (Apparaît dès l'aperçu) -->
+        <!-- TABLEAU D'OPTIONS D'IMPRESSION -->
         <div id="print-options-panel" class="no-print">
             <div class="print-panel-header">
                 <strong>⚙️ Options d'impression du document</strong>
@@ -282,7 +291,7 @@
                     <div>
                         <span class="home-badge">Tableau de bord • DEMPI MOVING-ABI</span>
                         <h2>Bienvenue, <span id="home-user-name">Dedick MPIANA</span></h2>
-                        <p>Préparez, calculez, signez et imprimez vos pièces commerciales et plannings en toute simplicité.</p>
+                        <p>Préparez, calculez, signez, archivez et imprimez vos pièces commerciales et plannings.</p>
                     </div>
                 </div>
                 <div class="home-status-box">
@@ -334,6 +343,12 @@
                     <strong>Planning des Travaux</strong>
                     <small>Organisation journalière & calendrier d'exécution</small>
                 </button>
+
+                <button type="button" class="home-card" onclick="openModuleFromHome('archives')">
+                    <span class="home-card-icon">🗄️</span>
+                    <strong>Archives (<span class="archive-count-badge">0</span>)</strong>
+                    <small>Documents classés, travaillés ou imprimés</small>
+                </button>
             </div>
 
             <div class="home-info-strip">
@@ -348,7 +363,7 @@
             <header class="entete">
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche')">
-                    <img id="img-gauche" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                    <img id="img-gauche" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
@@ -360,7 +375,7 @@
                 </div>
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite')">
-                    <img id="img-droite" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                    <img id="img-droite" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
                 </div>
             </header>
 
@@ -420,7 +435,8 @@
                     </div>
                     <div class="no-print signature-controls-bar">
                         <input type="file" id="file-sceau-devis" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-devis')">
-                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-devis').click()">📎 Sceau maison</button>
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-devis').click()">📎 Galerie</button>
+                        <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-sceau-devis')">🗄️ Mes sceaux</button>
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-devis')">Effacer</button>
                     </div>
@@ -429,6 +445,7 @@
 
             <div class="doc-footer-back no-print">
                 <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
             </div>
         </div>
 
@@ -437,7 +454,7 @@
             <header class="entete">
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-l')">
-                    <img id="img-gauche-l" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                    <img id="img-gauche-l" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
@@ -449,7 +466,7 @@
                 </div>
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-l')">
-                    <img id="img-droite-l" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                    <img id="img-droite-l" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
                 </div>
             </header>
 
@@ -507,7 +524,8 @@
                         </div>
                         <div class="no-print signature-controls-bar">
                             <input type="file" id="file-sceau-livraison" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-livraison')">
-                            <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-livraison').click()">📎 Sceau maison</button>
+                            <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-livraison').click()">📎 Galerie</button>
+                            <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-sceau-livraison')">🗄️ Mes sceaux</button>
                             <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                             <button type="button" class="clear-btn" onclick="clearCanvas('canvas-livraison-envoi')">Effacer</button>
                         </div>
@@ -517,6 +535,7 @@
 
             <div class="doc-footer-back no-print">
                 <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
             </div>
         </div>
 
@@ -525,7 +544,7 @@
             <header class="entete">
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fp')">
-                    <img id="img-gauche-fp" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                    <img id="img-gauche-fp" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
@@ -537,7 +556,7 @@
                 </div>
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fp')">
-                    <img id="img-droite-fp" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                    <img id="img-droite-fp" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
                 </div>
             </header>
 
@@ -549,6 +568,7 @@
             </div>
 
             <div class="travail-section">
+                <p><strong>Client :</strong> <input type="text" value="FBNBank" class="input-inline" style="width: 220px;"></p>
                 <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
             </div>
 
@@ -614,7 +634,8 @@
                     </div>
                     <div class="no-print signature-controls-bar">
                         <input type="file" id="file-sceau-fp" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fp')">
-                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fp').click()">📎 Sceau maison</button>
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fp').click()">📎 Galerie</button>
+                        <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-sceau-fp')">🗄️ Mes sceaux</button>
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-proforma')">Effacer</button>
                     </div>
@@ -623,6 +644,7 @@
 
             <div class="doc-footer-back no-print">
                 <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
             </div>
         </div>
 
@@ -631,7 +653,7 @@
             <header class="entete">
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-f')">
-                    <img id="img-gauche-f" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                    <img id="img-gauche-f" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
@@ -643,7 +665,7 @@
                 </div>
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-f')">
-                    <img id="img-droite-f" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                    <img id="img-droite-f" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
                 </div>
             </header>
 
@@ -655,6 +677,7 @@
             </div>
             
             <div class="travail-section">
+                <p><strong>Client :</strong> <input type="text" value="FBNBank" class="input-inline" style="width: 220px;"></p>
                 <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
             </div>
 
@@ -720,7 +743,8 @@
                     </div>
                     <div class="no-print signature-controls-bar">
                         <input type="file" id="file-sceau-facture" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-facture')">
-                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-facture').click()">📎 Sceau maison</button>
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-facture').click()">📎 Galerie</button>
+                        <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-sceau-facture')">🗄️ Mes sceaux</button>
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture')">Effacer</button>
                     </div>
@@ -729,6 +753,7 @@
 
             <div class="doc-footer-back no-print">
                 <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
             </div>
         </div>
 
@@ -737,7 +762,7 @@
             <header class="entete">
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fa')">
-                    <img id="img-gauche-fa" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                    <img id="img-gauche-fa" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
@@ -749,7 +774,7 @@
                 </div>
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fa')">
-                    <img id="img-droite-fa" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                    <img id="img-droite-fa" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
                 </div>
             </header>
 
@@ -761,6 +786,7 @@
             </div>
 
             <div class="travail-section">
+                <p><strong>Client :</strong> <input type="text" value="FBNBank" class="input-inline" style="width: 220px;"></p>
                 <p><strong>Concerne :</strong> <input type="text" value="Ajout d'argent sur les travaux de peinture suite à la hausse des prix sur le marché, au siège FBNBank sarl à Kananga" class="input-full"></p>
             </div>
 
@@ -826,7 +852,8 @@
                     </div>
                     <div class="no-print signature-controls-bar">
                         <input type="file" id="file-sceau-fa" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fa')">
-                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fa').click()">📎 Sceau maison</button>
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fa').click()">📎 Galerie</button>
+                        <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-sceau-fa')">🗄️ Mes sceaux</button>
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-ajout')">Effacer</button>
                     </div>
@@ -835,6 +862,7 @@
 
             <div class="doc-footer-back no-print">
                 <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
             </div>
         </div>
 
@@ -843,7 +871,7 @@
             <header class="entete">
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-fs')">
-                    <img id="img-gauche-fs" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                    <img id="img-gauche-fs" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
@@ -855,7 +883,7 @@
                 </div>
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-fs')">
-                    <img id="img-droite-fs" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                    <img id="img-droite-fs" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
                 </div>
             </header>
 
@@ -867,8 +895,8 @@
             </div>
 
             <div class="travail-section">
-                <p><strong>Objet :</strong> <input type="text" value="Solde travaux de peinture" class="input-inline" style="width: 240px;"></p>
                 <p><strong>Client :</strong> <input type="text" value="FBNBank" class="input-inline" style="width: 220px;"></p>
+                <p><strong>Objet :</strong> <input type="text" value="Solde travaux de peinture" class="input-inline" style="width: 240px;"></p>
             </div>
 
             <div class="table-responsive">
@@ -928,7 +956,8 @@
                     </div>
                     <div class="no-print signature-controls-bar">
                         <input type="file" id="file-sceau-fs" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-fs')">
-                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fs').click()">📎 Sceau maison</button>
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-fs').click()">📎 Galerie</button>
+                        <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-sceau-fs')">🗄️ Mes sceaux</button>
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-facture-solde')">Effacer</button>
                     </div>
@@ -937,6 +966,7 @@
 
             <div class="doc-footer-back no-print">
                 <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
             </div>
         </div>
 
@@ -945,7 +975,7 @@
             <header class="entete">
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-gauche-pl')">
-                    <img id="img-gauche-pl" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
+                    <img id="img-gauche-pl" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Gauche" decoding="sync" fetchpriority="high">
                 </div>
                 <div class="entete-centre header-target">
                     <h1 contenteditable="true">Agence de Publicité</h1>
@@ -957,7 +987,7 @@
                 </div>
                 <div class="logo-box">
                     <input type="file" accept="image/*" class="no-print file-input" onchange="previewImage(this, 'img-droite-pl')">
-                    <img id="img-droite-pl" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
+                    <img id="img-droite-pl" class="auto-logo" src="icons/icon-192x192.png" alt="Logo Droite" decoding="sync" fetchpriority="high">
                 </div>
             </header>
 
@@ -1002,7 +1032,8 @@
                     </div>
                     <div class="no-print signature-controls-bar">
                         <input type="file" id="file-sceau-pl" accept="image/*" style="display:none;" onchange="previewImage(this, 'img-sceau-pl')">
-                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-pl').click()">📎 Sceau maison</button>
+                        <button type="button" class="mini-btn" onclick="document.getElementById('file-sceau-pl').click()">📎 Galerie</button>
+                        <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-sceau-pl')">🗄️ Mes sceaux</button>
                         <label class="color-inline-label">Couleur : <input type="color" class="sig-color-picker" value="#0b3d91" onchange="updateSignatureColor(this.value)"></label>
                         <button type="button" class="clear-btn" onclick="clearCanvas('canvas-planning')">Effacer</button>
                     </div>
@@ -1011,6 +1042,46 @@
 
             <div class="doc-footer-back no-print">
                 <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">🗄️ Archiver ce document</button>
+            </div>
+        </div>
+
+        <!-- MODULE ARCHIVES -->
+        <div id="module-archives" class="document-container">
+            <div class="archive-header-bar">
+                <div>
+                    <h2>🗄️ Archives des Documents</h2>
+                    <p class="archive-subtitle">Documents classés, travaillés ou imprimés (sauvegardés localement)</p>
+                </div>
+                <button type="button" class="btn-doc-archive" onclick="archiveCurrentDocument()">+ Archiver le module actif</button>
+            </div>
+
+            <div class="archive-filter-row no-print">
+                <button type="button" class="archive-filter-btn active" onclick="filterArchives('all', this)">Tous</button>
+                <button type="button" class="archive-filter-btn" onclick="filterArchives('devis', this)">Devis</button>
+                <button type="button" class="archive-filter-btn" onclick="filterArchives('livraison', this)">Livraisons</button>
+                <button type="button" class="archive-filter-btn" onclick="filterArchives('facture-proforma', this)">Proforma</button>
+                <button type="button" class="archive-filter-btn" onclick="filterArchives('facture', this)">Factures</button>
+                <button type="button" class="archive-filter-btn" onclick="filterArchives('facture-ajout', this)">Ajouts</button>
+                <button type="button" class="archive-filter-btn" onclick="filterArchives('facture-solde', this)">Soldes</button>
+                <button type="button" class="archive-filter-btn" onclick="filterArchives('planning', this)">Plannings</button>
+            </div>
+
+            <div id="archives-list" class="archives-grid"></div>
+
+            <div class="doc-footer-back no-print">
+                <button type="button" class="btn-doc-back" onclick="goBack()">← Retour</button>
+            </div>
+        </div>
+
+        <!-- FENÊTRE CHOIX RAPIDE D'UN SCEAU ENREGISTRÉ -->
+        <div id="stamp-picker-modal" class="stamp-modal no-print" style="display:none;">
+            <div class="stamp-modal-card">
+                <div class="stamp-modal-head">
+                    <strong>🗄️ Choisir un sceau enregistré</strong>
+                    <button type="button" class="auth-close-mini" onclick="closeStampPicker()">✕</button>
+                </div>
+                <div id="stamp-picker-grid" class="stamp-picker-grid"></div>
             </div>
         </div>
 
