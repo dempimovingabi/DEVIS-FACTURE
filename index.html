@@ -107,15 +107,15 @@
         <header id="top-action-bar" class="no-print">
             <div class="top-bar-left">
                 <button type="button" id="hamburger" onclick="toggleMenu()" title="Menu">☰</button>
-                <button type="button" id="btn-back-top" class="top-bar-btn" onclick="goBack()" title="Retour">← Retour</button>
-                <button type="button" id="btn-archive-top" class="top-bar-btn top-archive-btn" onclick="archiveCurrentDocument()" title="Archiver le document actif">🗄️ Archiver</button>
+                <button type="button" id="btn-back-top" class="top-bar-btn" onclick="goBack()" title="Retour">← <span class="btn-txt">Retour</span></button>
+                <button type="button" id="btn-archive-top" class="top-bar-btn top-archive-btn" onclick="archiveCurrentDocument()" title="Archiver le document actif">🗄️ <span class="btn-txt">Archiver</span></button>
             </div>
             <div class="top-bar-right">
                 <button type="button" id="btn-theme-top" class="top-bar-btn" onclick="toggleThemeMode()" title="Changer la luminosité">
-                    <span class="theme-icon">🌙</span> <span class="theme-label">Sombre</span>
+                    <span class="theme-icon">🌙</span> <span class="theme-label btn-txt">Sombre</span>
                 </button>
                 <button type="button" id="btn-logout-top" class="top-bar-btn top-logout-btn" onclick="logoutApp()" title="Déconnexion">
-                    🚪 Déconnexion
+                    🚪 <span class="logout-txt">Déconnexion</span>
                 </button>
             </div>
         </header>
@@ -224,6 +224,8 @@
                     </select>
                 </label>
                 <label class="inline-check"><input type="checkbox" id="grad-shadow" checked> Ombre portée</label>
+                <button type="button" id="btn-define-gradient" class="btn-define-grad" onclick="defineCustomGradient()">✅ Définir le dégradé</button>
+                <div id="custom-grad-status" class="custom-grad-status" style="display:none;"></div>
             </div>
 
             <hr>
@@ -611,7 +613,10 @@
                             <div id="badge-cash-fp" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
                             <span class="no-print stamp-placeholder" id="placeholder-cash-fp">Sceau "Payé Cash"<br>(importer)</span>
                         </div>
-                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fp')">Tampon "PAYÉ CASH"</button>
+                        <div class="no-print cash-actions-row">
+                            <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-cash-fp')">🗄️ Mes sceaux</button>
+                            <button type="button" class="mini-btn" onclick="toggleCashBadge('fp')">Tampon "PAYÉ CASH"</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -720,7 +725,10 @@
                             <div id="badge-cash-facture" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
                             <span class="no-print stamp-placeholder" id="placeholder-cash-facture">Sceau "Payé Cash"<br>(importer)</span>
                         </div>
-                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('facture')">Tampon "PAYÉ CASH"</button>
+                        <div class="no-print cash-actions-row">
+                            <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-cash-facture')">🗄️ Mes sceaux</button>
+                            <button type="button" class="mini-btn" onclick="toggleCashBadge('facture')">Tampon "PAYÉ CASH"</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -829,7 +837,10 @@
                             <div id="badge-cash-fa" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
                             <span class="no-print stamp-placeholder" id="placeholder-cash-fa">Sceau "Payé Cash"<br>(importer)</span>
                         </div>
-                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fa')">Tampon "PAYÉ CASH"</button>
+                        <div class="no-print cash-actions-row">
+                            <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-cash-fa')">🗄️ Mes sceaux</button>
+                            <button type="button" class="mini-btn" onclick="toggleCashBadge('fa')">Tampon "PAYÉ CASH"</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -932,7 +943,10 @@
                             <div id="badge-cash-fs" class="paye-cash-badge" style="display:none;">PAYÉ CASH</div>
                             <span class="no-print stamp-placeholder" id="placeholder-cash-fs">Sceau "Payé Cash"<br>(importer)</span>
                         </div>
-                        <button type="button" class="no-print mini-btn" onclick="toggleCashBadge('fs')">Tampon "PAYÉ CASH"</button>
+                        <div class="no-print cash-actions-row">
+                            <button type="button" class="mini-btn stamp-lib-btn" onclick="openStampPicker('img-cash-fs')">🗄️ Mes sceaux</button>
+                            <button type="button" class="mini-btn" onclick="toggleCashBadge('fs')">Tampon "PAYÉ CASH"</button>
+                        </div>
                     </div>
                 </div>
             </div>
