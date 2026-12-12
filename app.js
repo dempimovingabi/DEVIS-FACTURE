@@ -1,817 +1,81 @@
-// --- LOGOS INSTANTANÉS (CACHE MÉMOIRE + SVG/PNG SECOURS IMMÉDIAT) ---
 const DEFAULT_LOGO_SRC = 'icons/icon-192x192.png';
-const INSTANT_FALLBACK_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">' +
-    '<rect width="128" height="128" rx="18" fill="#1e293b"/>' +
-    '<text x="64" y="58" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="22" font-weight="bold">DEMPI</text>' +
-    '<text x="64" y="84" text-anchor="middle" fill="#38bdf8" font-family="Arial,sans-serif" font-size="14" font-weight="bold">ALL ART</text>' +
-    '</svg>'
-);
+const CUSTOM_AGENCY_LOGO_KEY = 'dempi_agency_logo_v1';
+const CUSTOM_GRADIENT_STORAGE_KEY = 'dempi_custom_header_gradient_v1';
+const HEADER_STYLE_STORAGE_KEY = 'dempi_header_style_v1';
+const STAMP_OFFSETS_STORAGE_KEY = 'dempi_stamp_offsets_v1';
+const SAVED_STAMPS_STORAGE_KEY = 'dempi_saved_stamps_v1';
+const ARCHIVES_STORAGE_KEY = 'dempi_archives_v1';
+const AUTOSAVE_STORAGE_KEY = 'dempi_autosave_docs_v1';
+const AUTH_PIN_KEY = 'dempi_auth_pin_v1';
+const AUTH_SESSION_KEY = 'dempi_auth_session_v1';
+const THEME_STORAGE_KEY = 'dempi_theme_mode_v1';
 
-let cachedLogoDataUrl = INSTANT_FALLBACK_LOGO;
+let navigationHistory = ['devis'];
+let activeStampTargetImgId = null;
+let currentSignatureColor = '#0b3d91';
+let selectCellsMode = false;
+const selectedTableCells = new Set();
+
+/* --- LOGOS INSTANTANÉS --- */
+function applyLogoToAllDocuments(src, markCustom = false) {
+    if (!src) return;
+    document.querySelectorAll('.auto-logo').forEach(img => {
+        if (!markCustom && img.dataset.customUploaded === '1') return;
+        img.src = src;
+        img.style.display = 'block';
+    });
+}
 
 function hydrateAllLogosInstant() {
+    let savedCustomLogo = '';
+    try {
+        savedCustomLogo = localStorage.getItem(CUSTOM_AGENCY_LOGO_KEY) || '';
+    } catch (e) {}
+
+    const targetSrc = savedCustomLogo || DEFAULT_LOGO_SRC;
+
     document.querySelectorAll('.logo-box img, .auth-brand img, .home-hero-logo').forEach(img => {
         img.decoding = 'sync';
         img.loading = 'eager';
-        if (!img.getAttribute('src')) {
-            img.src = cachedLogoDataUrl;
+        img.style.display = 'block';
+        if (!img.getAttribute('src') || savedCustomLogo) {
+            img.src = targetSrc;
         }
-        img.onerror = function () {
-            if (this.src !== cachedLogoDataUrl) {
-                this.src = cachedLogoDataUrl;
-            }
-        };
     });
 
-    const probe = new Image();
-    probe.onload = function () {
-        try {
-            const c = document.createElement('canvas');
-            c.width = probe.naturalWidth || 128;
-            c.height = probe.naturalHeight || 128;
-            const ctx = c.getContext('2d');
-            ctx.drawImage(probe, 0, 0);
-            cachedLogoDataUrl = c.toDataURL('image/png');
-            document.querySelectorAll('.auto-logo').forEach(img => {
-                if (!img.dataset.customUploaded) {
-                    img.src = cachedLogoDataUrl;
-                }
-            });
-        } catch (e) {}
-    };
-    probe.src = DEFAULT_LOGO_SRC;
-}
-
-// --- MODE CLAIR / SOMBRE ---
-const THEME_KEY = 'dempi_theme_mode';
-
-function applyThemeMode(mode) {
-    const isDark = mode === 'dark';
-    document.body.classList.toggle('dark-mode', isDark);
-
-    document.querySelectorAll('.theme-icon').forEach(el => {
-        el.innerText = isDark ? '☀️' : '🌙';
-    });
-    document.querySelectorAll('#top-action-bar .theme-label, .auth-top-bar .theme-label').forEach(el => {
-        el.innerText = isDark ? 'Clair' : 'Sombre';
-    });
-    document.querySelectorAll('.menu-theme-btn .theme-label').forEach(el => {
-        el.innerText = isDark ? 'Sombre' : 'Clair';
-    });
-}
-
-function toggleThemeMode() {
-    const nextMode = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
-    applyThemeMode(nextMode);
-    try {
-        localStorage.setItem(THEME_KEY, nextMode);
-    } catch (e) {}
-}
-
-// --- CONNEXION, MOT DE PASSE OUBLIÉ & CHANGEMENT MOT DE PASSE ---
-const DEFAULT_ACCESS_CODE = '1234';
-const PASSWORD_KEY = 'dempi_access_code_v1';
-const SESSION_KEY = 'dempi_session_v1';
-const STORAGE_KEY = 'dempi_drafts_v1';
-const STAMPS_LIB_KEY = 'dempi_saved_stamps_v1';
-const ARCHIVES_KEY = 'dempi_archives_v1';
-
-function getStoredPassword() {
-    try {
-        return localStorage.getItem(PASSWORD_KEY) || DEFAULT_ACCESS_CODE;
-    } catch (e) {
-        return DEFAULT_ACCESS_CODE;
+    if (!savedCustomLogo) {
+        applyLogoToAllDocuments(DEFAULT_LOGO_SRC, false);
     }
 }
 
-function setStoredPassword(newCode) {
-    try {
-        localStorage.setItem(PASSWORD_KEY, newCode);
-    } catch (e) {}
-}
-
-function openAuthModal(mode) {
-    const box = document.getElementById('auth-modal-box');
-    const title = document.getElementById('auth-subpanel-title');
-    const forgotPanel = document.getElementById('forgot-password-panel');
-    const changePanel = document.getElementById('change-password-panel');
-    const feedback = document.getElementById('subpanel-feedback');
-
-    if (!box) return;
-    if (feedback) {
-        feedback.innerText = '';
-        feedback.style.display = 'none';
-    }
-    box.style.display = 'block';
-
-    if (mode === 'forgot') {
-        if (title) title.innerText = '🔑 Mot de passe oublié';
-        if (forgotPanel) forgotPanel.style.display = 'block';
-        if (changePanel) changePanel.style.display = 'none';
-    } else {
-        if (title) title.innerText = '🔄 Changer mot de passe';
-        if (forgotPanel) forgotPanel.style.display = 'none';
-        if (changePanel) changePanel.style.display = 'block';
-    }
-}
-
-function closeAuthModal() {
-    const box = document.getElementById('auth-modal-box');
-    const feedback = document.getElementById('subpanel-feedback');
-    if (box) box.style.display = 'none';
-    if (feedback) feedback.style.display = 'none';
-}
-
-function confirmForgotPassword(resetToDefault) {
-    const feedback = document.getElementById('subpanel-feedback');
-    const successBanner = document.getElementById('login-success');
-    const errorBanner = document.getElementById('login-error');
-    const pinField = document.getElementById('login-pin');
-
-    if (resetToDefault) {
-        setStoredPassword(DEFAULT_ACCESS_CODE);
-        if (pinField) pinField.value = DEFAULT_ACCESS_CODE;
-        if (feedback) {
-            feedback.innerText = `Code réinitialisé par défaut : ${DEFAULT_ACCESS_CODE}`;
-            feedback.style.display = 'block';
-        }
-        if (successBanner) {
-            successBanner.innerText = `Mot de passe réinitialisé (${DEFAULT_ACCESS_CODE}).`;
-            successBanner.style.display = 'block';
-        }
-        if (errorBanner) errorBanner.style.display = 'none';
-        return;
-    }
-
-    const resetInput = document.getElementById('reset-new-pin');
-    const newPin = resetInput ? resetInput.value.trim() : '';
-    if (!newPin || newPin.length < 3) {
-        if (feedback) {
-            feedback.innerText = "Entrez au moins 3 caractères pour le nouveau mot de passe.";
-            feedback.style.display = 'block';
-        }
-        return;
-    }
-
-    setStoredPassword(newPin);
-    if (resetInput) resetInput.value = '';
-    if (pinField) pinField.value = newPin;
-
-    if (feedback) {
-        feedback.innerText = "Nouveau mot de passe enregistré ! Cliquez sur Se connecter.";
-        feedback.style.display = 'block';
-    }
-    if (successBanner) {
-        successBanner.innerText = "Nouveau mot de passe enregistré avec succès.";
-        successBanner.style.display = 'block';
-    }
-    if (errorBanner) errorBanner.style.display = 'none';
-}
-
-function confirmChangePassword() {
-    const currentInput = document.getElementById('current-pin-input');
-    const newInput = document.getElementById('new-pin-input');
-    const confirmInput = document.getElementById('confirm-pin-input');
-    const feedback = document.getElementById('subpanel-feedback');
-    const successBanner = document.getElementById('login-success');
-    const errorBanner = document.getElementById('login-error');
-    const pinField = document.getElementById('login-pin');
-
-    const currentVal = currentInput ? currentInput.value.trim() : '';
-    const newVal = newInput ? newInput.value.trim() : '';
-    const confirmVal = confirmInput ? confirmInput.value.trim() : '';
-
-    const activeCode = getStoredPassword();
-    if (currentVal !== activeCode) {
-        if (feedback) {
-            feedback.innerText = "Le mot de passe actuel est incorrect.";
-            feedback.style.display = 'block';
-        }
-        return;
-    }
-    if (!newVal || newVal.length < 3) {
-        if (feedback) {
-            feedback.innerText = "Le nouveau mot de passe doit contenir au moins 3 caractères.";
-            feedback.style.display = 'block';
-        }
-        return;
-    }
-    if (newVal !== confirmVal) {
-        if (feedback) {
-            feedback.innerText = "La confirmation ne correspond pas au nouveau mot de passe.";
-            feedback.style.display = 'block';
-        }
-        return;
-    }
-
-    setStoredPassword(newVal);
-    if (currentInput) currentInput.value = '';
-    if (newInput) newInput.value = '';
-    if (confirmInput) confirmInput.value = '';
-    if (pinField) pinField.value = newVal;
-
-    if (feedback) {
-        feedback.innerText = "Mot de passe changé avec succès !";
-        feedback.style.display = 'block';
-    }
-    if (successBanner) {
-        successBanner.innerText = "Mot de passe modifié avec succès.";
-        successBanner.style.display = 'block';
-    }
-    if (errorBanner) errorBanner.style.display = 'none';
-}
-
-function handleLogin(event) {
-    event.preventDefault();
-    const userInput = document.getElementById('login-user').value.trim() || 'Dedick MPIANA';
-    const pinInput = document.getElementById('login-pin').value.trim();
-    const remember = document.getElementById('login-remember').checked;
-    const errorEl = document.getElementById('login-error');
-    const successEl = document.getElementById('login-success');
-
-    if (pinInput !== getStoredPassword()) {
-        errorEl.innerText = "Mot de passe incorrect. Vérifiez votre code ou cliquez sur « Mot de passe oublié ».";
-        errorEl.style.display = 'block';
-        if (successEl) successEl.style.display = 'none';
-        return;
-    }
-
-    errorEl.style.display = 'none';
-    if (successEl) successEl.style.display = 'none';
-    closeAuthModal();
-
-    const sessionData = { user: userInput, loggedInAt: Date.now() };
-    if (remember) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-        sessionStorage.removeItem(SESSION_KEY);
-    } else {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-        localStorage.removeItem(SESSION_KEY);
-    }
-
-    showApp(userInput);
-}
-
-function showApp(userName) {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app-shell').style.display = 'block';
-    document.getElementById('active-user-display').innerText = userName;
-    document.getElementById('home-user-name').innerText = userName;
-    hydrateAllLogosInstant();
-}
-
-function logoutApp() {
-    localStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(SESSION_KEY);
-    document.getElementById('side-menu').classList.remove('open');
-    closePrintPreview();
-    closeStampPicker();
-    document.getElementById('app-shell').style.display = 'none';
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('login-pin').value = '';
-}
-
-function checkExistingSession() {
-    const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
-    if (raw) {
-        try {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.user) {
-                showApp(parsed.user);
-                return;
-            }
-        } catch (e) {}
-    }
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('app-shell').style.display = 'none';
-}
-
-// --- BIBLIOTHÈQUE DE SCEAUX ENREGISTRÉS DANS L'APPLICATION ---
-let savedStamps = [];
-let targetStampImgId = null;
-
-function loadSavedStamps() {
-    try {
-        const raw = localStorage.getItem(STAMPS_LIB_KEY);
-        savedStamps = raw ? JSON.parse(raw) : [];
-    } catch (e) {
-        savedStamps = [];
-    }
-    renderSavedStampsMenu();
-}
-
-function persistSavedStamps() {
-    try {
-        localStorage.setItem(STAMPS_LIB_KEY, JSON.stringify(savedStamps));
-    } catch (e) {
-        alert("Espace de stockage local saturé pour les images de sceaux.");
-    }
-}
-
-function saveNewStampToLibrary(input) {
-    if (!input.files || !input.files[0]) return;
-    const nameField = document.getElementById('new-stamp-name');
-    const customName = (nameField && nameField.value.trim()) || `Sceau ${savedStamps.length + 1}`;
+function previewImage(input, imgId) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.onload = function (e) {
-        savedStamps.push({
-            id: 'stamp_' + Date.now(),
-            name: customName,
-            dataUrl: e.target.result
-        });
-        persistSavedStamps();
-        renderSavedStampsMenu();
-        if (nameField) nameField.value = '';
-        input.value = '';
+        const img = document.getElementById(imgId);
+        if (img) {
+            img.src = e.target.result;
+            img.style.display = 'block';
+            img.dataset.customUploaded = '1';
+        }
+        const hintId = imgId.replace('img-', 'placeholder-');
+        const hint = document.getElementById(hintId);
+        if (hint) hint.style.display = 'none';
+
+        if (imgId.startsWith('img-gauche') || imgId.startsWith('img-droite')) {
+            try {
+                localStorage.setItem(CUSTOM_AGENCY_LOGO_KEY, e.target.result);
+            } catch (err) {}
+            applyLogoToAllDocuments(e.target.result, true);
+        }
+        scheduleAutoSave();
     };
-    reader.readAsDataURL(input.files[0]);
+    reader.readAsDataURL(file);
 }
 
-function deleteSavedStamp(id) {
-    savedStamps = savedStamps.filter(s => s.id !== id);
-    persistSavedStamps();
-    renderSavedStampsMenu();
-}
-
-function renderSavedStampsMenu() {
-    const box = document.getElementById('saved-stamps-list');
-    if (!box) return;
-    if (!savedStamps.length) {
-        box.innerHTML = '<div style="font-size:11px; color:#64748b;">Aucun sceau enregistré.</div>';
-        return;
-    }
-    box.innerHTML = savedStamps.map(stamp => `
-        <div class="saved-stamp-item">
-            <img src="${stamp.dataUrl}" alt="${stamp.name}">
-            <span title="${stamp.name}">${stamp.name}</span>
-            <button type="button" class="stamp-del-btn" onclick="deleteSavedStamp('${stamp.id}')">✕</button>
-        </div>
-    `).join('');
-}
-
-function openStampPicker(imgId) {
-    targetStampImgId = imgId;
-    const modal = document.getElementById('stamp-picker-modal');
-    const grid = document.getElementById('stamp-picker-grid');
-    if (!modal || !grid) return;
-
-    if (!savedStamps.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1; font-size:12px; text-align:center; padding:12px;">Aucun sceau enregistré dans l\'application. Ouvrez le menu ☰ → « Sceaux Enregistrés (App) » pour en ajouter.</div>';
-    } else {
-        grid.innerHTML = savedStamps.map(stamp => `
-            <button type="button" class="stamp-picker-item" onclick="applySavedStamp('${stamp.id}')">
-                <img src="${stamp.dataUrl}" alt="${stamp.name}">
-                <span>${stamp.name}</span>
-            </button>
-        `).join('');
-    }
-    modal.style.display = 'flex';
-}
-
-function closeStampPicker() {
-    const modal = document.getElementById('stamp-picker-modal');
-    if (modal) modal.style.display = 'none';
-    targetStampImgId = null;
-}
-
-function applySavedStamp(stampId) {
-    const stamp = savedStamps.find(s => s.id === stampId);
-    if (!stamp || !targetStampImgId) return;
-
-    const img = document.getElementById(targetStampImgId);
-    if (img) {
-        img.src = stamp.dataUrl;
-        img.style.display = 'block';
-    }
-
-    const placeholderMap = {
-        'img-sceau-devis': 'placeholder-sceau-devis',
-        'img-sceau-livraison': 'placeholder-sceau-livraison',
-        'img-sceau-fp': 'placeholder-sceau-fp',
-        'img-sceau-facture': 'placeholder-sceau-facture',
-        'img-sceau-fa': 'placeholder-sceau-fa',
-        'img-sceau-fs': 'placeholder-sceau-fs',
-        'img-sceau-pl': 'placeholder-sceau-pl'
-    };
-    const phId = placeholderMap[targetStampImgId];
-    if (phId) {
-        const ph = document.getElementById(phId);
-        if (ph) ph.style.display = 'none';
-    }
-
-    closeStampPicker();
-}
-
-// --- ARCHIVAGE DES DOCUMENTS TRAVAILLÉS / IMPRIMÉS ---
-let archivedDocuments = [];
-let activeArchiveFilter = 'all';
-
-const MODULE_LABELS = {
-    'devis': 'Devis',
-    'livraison': 'Bon de Livraison',
-    'facture-proforma': 'Facture Proforma',
-    'facture': 'Facture',
-    'facture-ajout': 'Facture Ajout',
-    'facture-solde': 'Facture Solde',
-    'planning': 'Planning des Travaux'
-};
-
-function loadArchives() {
-    try {
-        const raw = localStorage.getItem(ARCHIVES_KEY);
-        archivedDocuments = raw ? JSON.parse(raw) : [];
-    } catch (e) {
-        archivedDocuments = [];
-    }
-    updateArchiveCounters();
-    renderArchivesList();
-}
-
-function persistArchives() {
-    try {
-        localStorage.setItem(ARCHIVES_KEY, JSON.stringify(archivedDocuments));
-    } catch (e) {
-        alert("Mémoire d'archivage pleine. Supprimez d'anciennes archives.");
-    }
-    updateArchiveCounters();
-}
-
-function updateArchiveCounters() {
-    const count = archivedDocuments.length;
-    const menuCounter = document.getElementById('menu-archive-count');
-    if (menuCounter) menuCounter.innerText = count;
-    document.querySelectorAll('.archive-count-badge').forEach(el => {
-        el.innerText = count;
-    });
-}
-
-function archiveCurrentDocument() {
-    if (!MODULE_LABELS[currentActiveModule]) {
-        alert("Ouvrez un document (Devis, Facture, Bon de livraison, Planning...) avant d'archiver.");
-        return;
-    }
-
-    const container = document.getElementById('module-' + currentActiveModule);
-    const numInput = container?.querySelector('.doc-num-input');
-    const docNum = numInput ? numInput.value.trim() : '';
-    const clientInput = container?.querySelector('.travail-section input');
-    const clientOrWork = clientInput ? clientInput.value.trim() : MODULE_LABELS[currentActiveModule];
-
-    const dataByType = {
-        'devis': devisData,
-        'livraison': livraisonData,
-        'facture-proforma': factureProformaData,
-        'facture': factureData,
-        'facture-ajout': factureAjoutData,
-        'facture-solde': factureSoldeData
-    };
-
-    const fieldValues = {};
-    container?.querySelectorAll('input, select').forEach((el, i) => {
-        if (el.type !== 'file') {
-            fieldValues[`f_${i}`] = el.value;
-        }
-    });
-
-    const record = {
-        id: 'arc_' + Date.now(),
-        type: currentActiveModule,
-        typeLabel: MODULE_LABELS[currentActiveModule],
-        docNumber: docNum || '-',
-        summary: clientOrWork || MODULE_LABELS[currentActiveModule],
-        archivedAt: new Date().toLocaleString('fr-FR'),
-        rows: dataByType[currentActiveModule] ? JSON.parse(JSON.stringify(dataByType[currentActiveModule])) : [],
-        fieldValues
-    };
-
-    archivedDocuments.unshift(record);
-    persistArchives();
-    renderArchivesList();
-    alert(`Document archivé : ${record.typeLabel} ${record.docNumber !== '-' ? 'N° ' + record.docNumber : ''}`);
-}
-
-function loadArchivedDocument(id) {
-    const record = archivedDocuments.find(a => a.id === id);
-    if (!record) return;
-
-    if (record.type === 'devis') devisData = JSON.parse(JSON.stringify(record.rows || []));
-    if (record.type === 'livraison') livraisonData = JSON.parse(JSON.stringify(record.rows || []));
-    if (record.type === 'facture-proforma') factureProformaData = JSON.parse(JSON.stringify(record.rows || []));
-    if (record.type === 'facture') factureData = JSON.parse(JSON.stringify(record.rows || []));
-    if (record.type === 'facture-ajout') factureAjoutData = JSON.parse(JSON.stringify(record.rows || []));
-    if (record.type === 'facture-solde') factureSoldeData = JSON.parse(JSON.stringify(record.rows || []));
-
-    const container = document.getElementById('module-' + record.type);
-    if (container && record.fieldValues) {
-        container.querySelectorAll('input, select').forEach((el, i) => {
-            if (el.type !== 'file' && Object.prototype.hasOwnProperty.call(record.fieldValues, `f_${i}`)) {
-                el.value = record.fieldValues[`f_${i}`];
-            }
-        });
-    }
-
-    if (MODULE_LABELS[record.type]) {
-        renderTable(record.type);
-    }
-    saveDrafts();
-    switchTab(record.type);
-}
-
-function deleteArchivedDocument(id) {
-    if (!confirm("Supprimer cette archive ?")) return;
-    archivedDocuments = archivedDocuments.filter(a => a.id !== id);
-    persistArchives();
-    renderArchivesList();
-}
-
-function filterArchives(type, btn) {
-    activeArchiveFilter = type;
-    document.querySelectorAll('.archive-filter-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderArchivesList();
-}
-
-function renderArchivesList() {
-    const listEl = document.getElementById('archives-list');
-    if (!listEl) return;
-
-    const items = activeArchiveFilter === 'all'
-        ? archivedDocuments
-        : archivedDocuments.filter(a => a.type === activeArchiveFilter);
-
-    if (!items.length) {
-        listEl.innerHTML = '<div class="archive-empty">Aucun document archivé dans cette catégorie. Utilisez le bouton <strong>🗄️ Archiver</strong> sur un document pour le classer ici.</div>';
-        return;
-    }
-
-    listEl.innerHTML = items.map(item => `
-        <div class="archive-card">
-            <span class="archive-card-type">${item.typeLabel}</span>
-            <h4 class="archive-card-title">${item.docNumber !== '-' ? 'N° ' + item.docNumber : item.typeLabel}</h4>
-            <div class="archive-card-meta">${item.summary}</div>
-            <div class="archive-card-meta">Classé le : ${item.archivedAt}</div>
-            <div class="archive-card-actions">
-                <button type="button" class="archive-load-btn" onclick="loadArchivedDocument('${item.id}')">📂 Ouvrir</button>
-                <button type="button" class="archive-del-btn" onclick="deleteArchivedDocument('${item.id}')">🗑️</button>
-            </div>
-        </div>
-    `).join('');
-}
-
-// --- NAVIGATION, HISTORIQUE, BOUTON RETOUR & GESTE TACTILE (SWIPE GAUCHE/DROITE) ---
-let currentActiveModule = 'devis';
-let navigationHistory = [];
-
-function toggleMenu(forceState) {
-    const menu = document.getElementById('side-menu');
-    if (!menu) return;
-    if (typeof forceState === 'boolean') {
-        menu.classList.toggle('open', forceState);
-    } else {
-        menu.classList.toggle('open');
-    }
-}
-
-function activateModuleView(tab) {
-    currentActiveModule = tab;
-    document.querySelectorAll('.document-container').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => {
-        el.classList.remove('active');
-        if (el.getAttribute('onclick')?.includes(`'${tab}'`)) {
-            el.classList.add('active');
-        }
-    });
-    const targetEl = document.getElementById('module-' + tab);
-    if (targetEl) targetEl.classList.add('active');
-    if (tab === 'archives') renderArchivesList();
-    document.getElementById('side-menu').classList.remove('open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function switchTab(tab) {
-    if (tab !== currentActiveModule) {
-        navigationHistory.push(currentActiveModule);
-    }
-    activateModuleView(tab);
-}
-
-function openModuleFromHome(tab) {
-    switchTab(tab);
-}
-
-function goBack() {
-    const stampModal = document.getElementById('stamp-picker-modal');
-    if (stampModal && stampModal.style.display !== 'none') {
-        closeStampPicker();
-        return;
-    }
-
-    const menu = document.getElementById('side-menu');
-    if (menu && menu.classList.contains('open')) {
-        menu.classList.remove('open');
-        return;
-    }
-
-    const printPanel = document.getElementById('print-options-panel');
-    if (printPanel && printPanel.classList.contains('visible')) {
-        closePrintPreview();
-        return;
-    }
-
-    if (navigationHistory.length > 0) {
-        const previousTab = navigationHistory.pop();
-        activateModuleView(previousTab);
-        return;
-    }
-
-    if (currentActiveModule !== 'accueil') {
-        activateModuleView('accueil');
-    } else if (window.history.length > 1) {
-        window.history.back();
-    }
-}
-
-function initSwipeGestures() {
-    let startX = 0;
-    let startY = 0;
-    let tracking = false;
-
-    document.addEventListener('touchstart', (e) => {
-        if (e.target && e.target.closest && e.target.closest('.signature-stamp-stack')) {
-            tracking = false;
-            return;
-        }
-        if (!e.touches || e.touches.length !== 1) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        tracking = true;
-    }, { passive: true });
-
-    document.addEventListener('touchend', (e) => {
-        if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
-        tracking = false;
-
-        const endX = e.changedTouches[0].clientX;
-        const endY = e.changedTouches[0].clientY;
-        const deltaX = endX - startX;
-        const deltaY = endY - startY;
-
-        if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
-
-        const appShell = document.getElementById('app-shell');
-        if (!appShell || appShell.style.display === 'none') return;
-
-        const menu = document.getElementById('side-menu');
-        const isMenuOpen = menu && menu.classList.contains('open');
-
-        if (deltaX < 0) {
-            if (isMenuOpen) {
-                toggleMenu(false);
-            } else {
-                goBack();
-            }
-        } else if (deltaX > 0) {
-            if (!isMenuOpen) {
-                toggleMenu(true);
-            }
-        }
-    }, { passive: true });
-}
-
-// --- NUMÉROTATION SUIVANTE & RÉINITIALISATION ---
-function incrementDocumentNumber() {
-    const container = document.getElementById('module-' + currentActiveModule);
-    if (!container) return;
-    const numInput = container.querySelector('.doc-num-input');
-    if (!numInput) {
-        alert("Ce module n'a pas de numéro séquentiel à incrémenter.");
-        return;
-    }
-    const val = numInput.value.trim();
-    const match = val.match(/^(.*?)(\d+)(.*)$/);
-    if (match) {
-        const nextNum = parseInt(match[2], 10) + 1;
-        numInput.value = `${match[1]}${nextNum}${match[3]}`;
-        saveDrafts();
-    } else {
-        alert("Impossible d'incrémenter automatiquement ce numéro.");
-    }
-}
-
-function resetCurrentModule() {
-    if (!confirm("Effacer la sauvegarde locale et recharger les valeurs par défaut ?")) return;
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-}
-
-// --- SAUVEGARDE AUTOMATIQUE DES BROUILLONS ---
-function saveDrafts() {
-    try {
-        const editableTexts = {};
-        document.querySelectorAll('.document-container [contenteditable="true"]').forEach((el, idx) => {
-            editableTexts[`ce_${idx}`] = el.innerHTML;
-        });
-
-        const payload = {
-            devisData,
-            livraisonData,
-            factureProformaData,
-            factureData,
-            factureAjoutData,
-            factureSoldeData,
-            fields: {},
-            editableTexts
-        };
-        document.querySelectorAll('.document-container input, .document-container select, #side-menu input, #side-menu select').forEach((el, idx) => {
-            if (el.type === 'file') return;
-            const key = el.id || `field_${idx}`;
-            payload.fields[key] = el.type === 'checkbox' ? el.checked : el.value;
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch (e) {}
-}
-
-function loadDrafts() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const payload = JSON.parse(raw);
-        if (Array.isArray(payload.devisData)) devisData = payload.devisData;
-        if (Array.isArray(payload.livraisonData)) livraisonData = payload.livraisonData;
-        if (Array.isArray(payload.factureProformaData)) factureProformaData = payload.factureProformaData;
-        if (Array.isArray(payload.factureData)) factureData = payload.factureData;
-        if (Array.isArray(payload.factureAjoutData)) factureAjoutData = payload.factureAjoutData;
-        if (Array.isArray(payload.factureSoldeData)) factureSoldeData = payload.factureSoldeData;
-
-        if (payload.fields) {
-            document.querySelectorAll('.document-container input, .document-container select, #side-menu input, #side-menu select').forEach((el, idx) => {
-                if (el.type === 'file') return;
-                const key = el.id || `field_${idx}`;
-                if (Object.prototype.hasOwnProperty.call(payload.fields, key)) {
-                    if (el.type === 'checkbox') {
-                        el.checked = Boolean(payload.fields[key]);
-                    } else {
-                        el.value = payload.fields[key];
-                    }
-                }
-            });
-        }
-
-        if (payload.editableTexts) {
-            document.querySelectorAll('.document-container [contenteditable="true"]').forEach((el, idx) => {
-                const key = `ce_${idx}`;
-                if (Object.prototype.hasOwnProperty.call(payload.editableTexts, key)) {
-                    el.innerHTML = payload.editableTexts[key];
-                }
-            });
-        }
-    } catch (e) {}
-}
-
-// --- COULEUR DE LA SIGNATURE ---
-let currentSignatureColor = '#0b3d91';
-
-function updateSignatureColor(color) {
-    currentSignatureColor = color;
-    const menuPicker = document.getElementById('signature-color');
-    if (menuPicker) menuPicker.value = color;
-    document.querySelectorAll('.sig-color-picker').forEach(picker => {
-        picker.value = color;
-    });
-}
-
-// --- APERÇU & OPTIONS D'IMPRESSION ---
-function openPrintPreview() {
-    const panel = document.getElementById('print-options-panel');
-    panel.classList.add('visible');
-    applyPrintOptions();
-    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function closePrintPreview() {
-    document.getElementById('print-options-panel').classList.remove('visible');
-}
-
-function applyPrintOptions() {
-    const fontFamily = document.getElementById('print-font-family').value;
-    const fontSize = document.getElementById('print-font-size').value + 'px';
-    document.documentElement.style.setProperty('--doc-font', fontFamily);
-    document.documentElement.style.setProperty('--doc-font-size', fontSize);
-}
-
-function triggerActualPrint() {
-    applyPrintOptions();
-    window.print();
-}
-
-window.addEventListener('beforeprint', () => {
-    applyPrintOptions();
-});
-
-// --- PERSONNALISATION ENTETE ("DEMPI MOVING-ABI" + "ALL ART") ---
+/* --- STYLE DE L'ENTÊTE & DÉGRADÉ PERSONNALISÉ --- */
 const WORDART_CLASSES = [
-    'wa-grad-custom',
     'wa-grad-rainbow',
     'wa-grad-aurora',
     'wa-grad-ocean',
@@ -823,583 +87,1061 @@ const WORDART_CLASSES = [
     'wa-shadow'
 ];
 
-function toggleCustomGradientBox() {
-    const wordartSelect = document.getElementById('header-wordart');
-    const customBox = document.getElementById('custom-gradient-box');
-    if (!wordartSelect || !customBox) return;
-    customBox.style.display = wordartSelect.value === 'wa-grad-custom' ? 'flex' : 'none';
+function getCustomGradientConfig() {
+    return {
+        c1: document.getElementById('grad-c1')?.value || '#7e22ce',
+        c2: document.getElementById('grad-c2')?.value || '#2563eb',
+        c3: document.getElementById('grad-c3')?.value || '#16a34a',
+        c4: document.getElementById('grad-c4')?.value || '#f97316',
+        angle: document.getElementById('grad-angle')?.value || '90deg',
+        shadow: !!document.getElementById('grad-shadow')?.checked
+    };
 }
 
-function onHeaderWordArtChange() {
-    toggleCustomGradientBox();
+function applyCustomHeaderGradient(showFeedback = true) {
+    const wordartSelect = document.getElementById('header-wordart');
+    const customBox = document.getElementById('custom-gradient-box');
+    const cfg = getCustomGradientConfig();
+
+    if (wordartSelect && wordartSelect.value !== 'wa-grad-custom') {
+        wordartSelect.value = 'wa-grad-custom';
+    }
+    if (customBox) {
+        customBox.style.display = 'block';
+    }
+
+    const gradientCss = `linear-gradient(${cfg.angle}, ${cfg.c1}, ${cfg.c2}, ${cfg.c3}, ${cfg.c4})`;
+    const targets = document.querySelectorAll('.header-wordart-item, .entete-centre h2, .entete-centre h3');
+
+    targets.forEach(el => {
+        WORDART_CLASSES.forEach(cls => el.classList.remove(cls));
+        el.classList.add('header-custom-gradient-active');
+        el.style.backgroundImage = gradientCss;
+        el.style.webkitBackgroundClip = 'text';
+        el.style.backgroundClip = 'text';
+        el.style.color = 'transparent';
+        el.style.webkitTextFillColor = 'transparent';
+        el.style.textShadow = cfg.shadow ? '2px 2px 6px rgba(15, 23, 42, 0.28)' : 'none';
+    });
+
+    try {
+        localStorage.setItem(CUSTOM_GRADIENT_STORAGE_KEY, JSON.stringify(cfg));
+    } catch (e) {}
+
+    saveHeaderStyleState();
+
+    if (showFeedback) {
+        const btn = document.getElementById('btn-apply-custom-grad');
+        if (btn) {
+            const oldText = btn.textContent;
+            btn.textContent = '✅ Dégradé défini !';
+            setTimeout(() => { btn.textContent = oldText; }, 1400);
+        }
+    }
+}
+
+function clearCustomHeaderGradient() {
+    const targets = document.querySelectorAll('.header-wordart-item, .entete-centre h2, .entete-centre h3');
+    targets.forEach(el => {
+        el.classList.remove('header-custom-gradient-active');
+        el.style.backgroundImage = '';
+        el.style.webkitBackgroundClip = '';
+        el.style.backgroundClip = '';
+        el.style.webkitTextFillColor = '';
+        el.style.color = '';
+        el.style.textShadow = '';
+    });
+}
+
+function handleWordArtChange() {
+    const wordartVal = document.getElementById('header-wordart')?.value || 'none';
+    const customBox = document.getElementById('custom-gradient-box');
+
+    if (wordartVal === 'wa-grad-custom') {
+        if (customBox) customBox.style.display = 'block';
+        applyCustomHeaderGradient(false);
+        return;
+    }
+
+    if (customBox) customBox.style.display = 'none';
+    clearCustomHeaderGradient();
+
+    const targets = document.querySelectorAll('.header-wordart-item');
+    targets.forEach(el => {
+        WORDART_CLASSES.forEach(cls => el.classList.remove(cls));
+        if (wordartVal !== 'none') {
+            el.classList.add(wordartVal);
+        }
+    });
+
     updateHeaderStyle();
+    saveHeaderStyleState();
 }
 
 function updateHeaderStyle() {
-    const fontEl = document.getElementById('header-font');
-    const sizeEl = document.getElementById('header-size');
-    const colorEl = document.getElementById('header-color');
-    const boldEl = document.getElementById('header-bold');
-    const italicEl = document.getElementById('header-italic');
-    const wordartEl = document.getElementById('header-wordart');
+    const wordartVal = document.getElementById('header-wordart')?.value || 'none';
+    const font = document.getElementById('header-font')?.value || 'Times New Roman';
+    const size = document.getElementById('header-size')?.value || '26';
+    const color = document.getElementById('header-color')?.value || '#1e293b';
+    const bold = document.getElementById('header-bold')?.checked ? 'bold' : 'normal';
+    const italic = document.getElementById('header-italic')?.checked ? 'italic' : 'normal';
 
-    if (!fontEl || !sizeEl || !colorEl || !boldEl || !italicEl || !wordartEl) return;
-
-    const font = fontEl.value;
-    const sizeVal = parseFloat(sizeEl.value) || 26;
-    const color = colorEl.value;
-    const isBold = boldEl.checked;
-    const isItalic = italicEl.checked;
-    const wordart = wordartEl.value;
-
-    if (wordart === 'wa-grad-custom') {
-        const c1 = document.getElementById('grad-c1')?.value || '#7e22ce';
-        const c2 = document.getElementById('grad-c2')?.value || '#2563eb';
-        const c3 = document.getElementById('grad-c3')?.value || '#16a34a';
-        const c4 = document.getElementById('grad-c4')?.value || '#f97316';
-        const angle = document.getElementById('grad-angle')?.value || '90deg';
-        const hasShadow = document.getElementById('grad-shadow')?.checked !== false;
-
-        document.documentElement.style.setProperty(
-            '--custom-grad-bg',
-            `linear-gradient(${angle}, ${c1} 0%, ${c2} 35%, ${c3} 70%, ${c4} 100%)`
-        );
-        document.documentElement.style.setProperty(
-            '--custom-grad-shadow',
-            hasShadow ? 'drop-shadow(2px 4px 2px rgba(30, 41, 59, 0.45))' : 'none'
-        );
-    }
-
-    document.querySelectorAll('.header-wordart-item').forEach(el => {
-        const isMainTitle = el.classList.contains('main-title');
-        const computedSize = isMainTitle ? sizeVal : Math.max(12, Math.round(sizeVal * 0.65));
-
-        el.style.fontFamily = font;
-        el.style.fontSize = computedSize + 'px';
-        el.style.fontWeight = isBold ? 'bold' : 'normal';
-        el.style.fontStyle = isItalic ? 'italic' : 'normal';
-
-        if (wordart === 'none') {
-            el.style.color = color;
-        } else {
-            el.style.color = '';
-        }
-
-        WORDART_CLASSES.forEach(cls => el.classList.remove(cls));
-        if (wordart !== 'none') {
-            el.classList.add(wordart);
+    document.querySelectorAll('.entete-centre h2').forEach(h2 => {
+        h2.style.fontFamily = font;
+        h2.style.fontSize = `${size}px`;
+        h2.style.fontWeight = bold;
+        h2.style.fontStyle = italic;
+        if (wordartVal === 'none') {
+            h2.style.color = color;
+            h2.style.webkitTextFillColor = color;
         }
     });
 
-    saveDrafts();
+    saveHeaderStyleState();
 }
 
-// --- PERSONNALISATION TABLEAU ---
-let isSelectingCells = false;
-
-function updateTableStyle() {
-    const font = document.getElementById('table-font').value;
-    const size = document.getElementById('table-size').value + 'px';
-    const color = document.getElementById('table-color').value;
-
-    document.documentElement.style.setProperty('--table-font', font);
-    document.documentElement.style.setProperty('--table-size', size);
-    document.documentElement.style.setProperty('--table-color', color);
-}
-
-function toggleCellSelection() {
-    isSelectingCells = !isSelectingCells;
-    const btn = document.getElementById('btn-select-cells');
-    btn.style.background = isSelectingCells ? '#4CAF50' : '#555';
-    
-    document.querySelectorAll('.custom-table td').forEach(td => {
-        if (isSelectingCells) {
-            td.addEventListener('click', selectCell);
-        } else {
-            td.removeEventListener('click', selectCell);
-        }
-    });
-}
-
-function selectCell(e) {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; 
-    e.target.classList.toggle('selected-cell');
-}
-
-function applyCellColor() {
-    const color = document.getElementById('table-cell-color').value;
-    document.querySelectorAll('.custom-table td.selected-cell').forEach(td => {
-        td.style.backgroundColor = color;
-        td.classList.remove('selected-cell'); 
-    });
-}
-
-// --- IMPORTATION D'IMAGES & SCEAU PAYÉ CASH ---
-function previewImage(input, imgId) {
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            const img = document.getElementById(imgId);
-            img.src = e.target.result;
-            img.style.display = 'block';
-            img.dataset.customUploaded = '1';
-
-            const placeholderMap = {
-                'img-sceau-devis': 'placeholder-sceau-devis',
-                'img-sceau-livraison': 'placeholder-sceau-livraison',
-                'img-sceau-fp': 'placeholder-sceau-fp',
-                'img-sceau-facture': 'placeholder-sceau-facture',
-                'img-sceau-fa': 'placeholder-sceau-fa',
-                'img-sceau-fs': 'placeholder-sceau-fs',
-                'img-sceau-pl': 'placeholder-sceau-pl',
-                'img-cash-fp': 'placeholder-cash-fp',
-                'img-cash-facture': 'placeholder-cash-facture',
-                'img-cash-fa': 'placeholder-cash-fa',
-                'img-cash-fs': 'placeholder-cash-fs'
-            };
-            if (placeholderMap[imgId]) {
-                const ph = document.getElementById(placeholderMap[imgId]);
-                if (ph) ph.style.display = 'none';
-            }
-            if (imgId.startsWith('img-cash-')) {
-                const key = imgId.replace('img-cash-', '');
-                const badge = document.getElementById(`badge-cash-${key}`);
-                if (badge) badge.style.display = 'none';
-            }
+function saveHeaderStyleState() {
+    try {
+        const state = {
+            font: document.getElementById('header-font')?.value || 'Times New Roman',
+            size: document.getElementById('header-size')?.value || '26',
+            color: document.getElementById('header-color')?.value || '#1e293b',
+            bold: !!document.getElementById('header-bold')?.checked,
+            italic: !!document.getElementById('header-italic')?.checked,
+            wordart: document.getElementById('header-wordart')?.value || 'none'
         };
-        reader.readAsDataURL(input.files[0]);
+        localStorage.setItem(HEADER_STYLE_STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+}
+
+function restoreHeaderStyleState() {
+    let savedGrad = null;
+    try {
+        savedGrad = JSON.parse(localStorage.getItem(CUSTOM_GRADIENT_STORAGE_KEY) || 'null');
+    } catch (e) {}
+
+    if (savedGrad) {
+        if (document.getElementById('grad-c1')) document.getElementById('grad-c1').value = savedGrad.c1 || '#7e22ce';
+        if (document.getElementById('grad-c2')) document.getElementById('grad-c2').value = savedGrad.c2 || '#2563eb';
+        if (document.getElementById('grad-c3')) document.getElementById('grad-c3').value = savedGrad.c3 || '#16a34a';
+        if (document.getElementById('grad-c4')) document.getElementById('grad-c4').value = savedGrad.c4 || '#f97316';
+        if (document.getElementById('grad-angle')) document.getElementById('grad-angle').value = savedGrad.angle || '90deg';
+        if (document.getElementById('grad-shadow')) document.getElementById('grad-shadow').checked = savedGrad.shadow !== false;
+    }
+
+    let state = null;
+    try {
+        state = JSON.parse(localStorage.getItem(HEADER_STYLE_STORAGE_KEY) || 'null');
+    } catch (e) {}
+
+    if (state) {
+        if (document.getElementById('header-font')) document.getElementById('header-font').value = state.font || 'Times New Roman';
+        if (document.getElementById('header-size')) document.getElementById('header-size').value = state.size || '26';
+        if (document.getElementById('header-color')) document.getElementById('header-color').value = state.color || '#1e293b';
+        if (document.getElementById('header-bold')) document.getElementById('header-bold').checked = state.bold !== false;
+        if (document.getElementById('header-italic')) document.getElementById('header-italic').checked = !!state.italic;
+        if (document.getElementById('header-wordart')) document.getElementById('header-wordart').value = state.wordart || 'none';
+        handleWordArtChange();
     }
 }
 
-function toggleCashBadge(key) {
-    const badge = document.getElementById(`badge-cash-${key}`);
-    const ph = document.getElementById(`placeholder-cash-${key}`);
-    const img = document.getElementById(`img-cash-${key}`);
-    if (!badge) return;
+/* --- DÉPLACEMENT HORIZONTAL DU SCEAU DE LA MAISON --- */
+function loadStampOffsets() {
+    try {
+        return JSON.parse(localStorage.getItem(STAMP_OFFSETS_STORAGE_KEY) || '{}');
+    } catch (e) {
+        return {};
+    }
+}
 
+function saveStampOffsets(offsets) {
+    try {
+        localStorage.setItem(STAMP_OFFSETS_STORAGE_KEY, JSON.stringify(offsets));
+    } catch (e) {}
+}
+
+function nudgeStampHorizontal(imgId, deltaPx) {
+    const img = document.getElementById(imgId);
+    if (!img) return;
+    const offsets = loadStampOffsets();
+    const current = Number(offsets[imgId] || 0);
+    const next = deltaPx === 0 ? 0 : Math.max(-110, Math.min(110, current + deltaPx));
+
+    offsets[imgId] = next;
+    saveStampOffsets(offsets);
+
+    img.style.setProperty('--stamp-offset-x', `${next}px`);
+    img.style.transform = `translate(${next}px, -50%)`;
+}
+
+function restoreAllStampOffsets() {
+    const offsets = loadStampOffsets();
+    Object.keys(offsets).forEach(imgId => {
+        const img = document.getElementById(imgId);
+        if (img) {
+            const px = Number(offsets[imgId] || 0);
+            img.style.setProperty('--stamp-offset-x', `${px}px`);
+            img.style.transform = `translate(${px}px, -50%)`;
+        }
+    });
+}
+
+/* --- BIBLIOTHÈQUE MES SCEAUX (SIGNATURE + PAYÉ CASH) --- */
+function getSavedStamps() {
+    try {
+        return JSON.parse(localStorage.getItem(SAVED_STAMPS_STORAGE_KEY) || '[]');
+    } catch (e) {
+        return [];
+    }
+}
+
+function setSavedStamps(list) {
+    try {
+        localStorage.setItem(SAVED_STAMPS_STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {}
+}
+
+function saveNewStampToLibrary(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const nameInput = document.getElementById('new-stamp-name');
+    const stampName = (nameInput?.value || file.name.replace(/\.[^/.]+$/, '') || 'Sceau').trim();
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        const list = getSavedStamps();
+        list.push({ id: String(Date.now()), name: stampName, dataUrl: e.target.result });
+        setSavedStamps(list);
+        if (nameInput) nameInput.value = '';
+        input.value = '';
+        renderSavedStampsList();
+    };
+    reader.readAsDataURL(file);
+}
+
+function deleteSavedStamp(id) {
+    const updated = getSavedStamps().filter(item => item.id !== id);
+    setSavedStamps(updated);
+    renderSavedStampsList();
+}
+
+function renderSavedStampsList() {
+    const container = document.getElementById('saved-stamps-list');
+    if (!container) return;
+    const stamps = getSavedStamps();
+    if (!stamps.length) {
+        container.innerHTML = '<small style="grid-column:1/-1;">Aucun sceau enregistré.</small>';
+        return;
+    }
+    container.innerHTML = stamps.map(s => `
+        <div style="border:1px solid #cbd5e1; border-radius:6px; padding:4px; text-align:center; background:#ffffff; color:#0f172a;">
+            <img src="${s.dataUrl}" alt="${s.name}" style="width:52px; height:52px; object-fit:contain; display:block; margin:0 auto 4px;">
+            <div style="font-size:11px; font-weight:bold; word-break:break-word;">${s.name}</div>
+            <button type="button" class="clear-btn" style="margin-top:4px;" onclick="deleteSavedStamp('${s.id}')">Supprimer</button>
+        </div>
+    `).join('');
+}
+
+function openStampPicker(targetImgId) {
+    activeStampTargetImgId = targetImgId;
+    const modal = document.getElementById('stamp-picker-modal');
+    const grid = document.getElementById('stamp-picker-grid');
+    if (!modal || !grid) return;
+
+    const stamps = getSavedStamps();
+    if (!stamps.length) {
+        grid.innerHTML = '<p style="grid-column:1/-1; font-size:13px;">Aucun sceau enregistré. Ouvrez le menu ☰ et cliquez sur « ➕ Enregistrer un sceau ».</p>';
+    } else {
+        grid.innerHTML = stamps.map(s => `
+            <button type="button" onclick="selectStampForTarget('${s.id}')" style="border:1px solid #94a3b8; border-radius:8px; padding:6px; background:#f8fafc; cursor:pointer; text-align:center;">
+                <img src="${s.dataUrl}" alt="${s.name}" style="width:64px; height:64px; object-fit:contain; display:block; margin:0 auto 4px;">
+                <span style="font-size:11px; font-weight:bold; color:#0f172a;">${s.name}</span>
+            </button>
+        `).join('');
+    }
+    modal.style.display = 'flex';
+}
+
+function selectStampForTarget(stampId) {
+    const stamp = getSavedStamps().find(s => s.id === stampId);
+    if (stamp && activeStampTargetImgId) {
+        const img = document.getElementById(activeStampTargetImgId);
+        if (img) {
+            img.src = stamp.dataUrl;
+            img.style.display = 'block';
+        }
+        const hint = document.getElementById(activeStampTargetImgId.replace('img-', 'placeholder-'));
+        if (hint) hint.style.display = 'none';
+        scheduleAutoSave();
+    }
+    closeStampPicker();
+}
+
+function closeStampPicker() {
+    const modal = document.getElementById('stamp-picker-modal');
+    if (modal) modal.style.display = 'none';
+    activeStampTargetImgId = null;
+}
+
+function toggleCashBadge(prefix) {
+    const badge = document.getElementById(`badge-cash-${prefix}`);
+    const placeholder = document.getElementById(`placeholder-cash-${prefix}`);
+    if (!badge) return;
     const isVisible = badge.style.display !== 'none';
     badge.style.display = isVisible ? 'none' : 'block';
-    if (!isVisible) {
-        if (ph) ph.style.display = 'none';
-        if (img) img.style.display = 'none';
-    } else if (ph && (!img || !img.getAttribute('src'))) {
-        ph.style.display = 'block';
-    }
+    if (placeholder && !isVisible) placeholder.style.display = 'none';
+    scheduleAutoSave();
 }
 
-// --- GESTION DES DONNEES ---
-let devisData = [
-    { qte: 2, lib: "Boites email Gris", pu: 30 },
-    { qte: 3, lib: "Boites email blanc", pu: 30 },
-    { qte: 3, lib: "Sceaux latex PDF", pu: 55 }
-];
+/* --- CONVERSION DES NOMBRES EN TOUTES LETTRES (FRANÇAIS) --- */
+function nombreEnLettresFR(n) {
+    n = Math.floor(Math.abs(Number(n) || 0));
+    if (n === 0) return 'zéro';
 
-let livraisonData = [
-    { qte: 65, lib: "Fabrication des plaques de numérotation", livree: 65, commandee: 65 }
-];
+    const unites = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
+    const dixADixNeuf = ['dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+    const dizaines = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
 
-let factureProformaData = [
-    { lib: "Boîte Email blanc pour plinthes", unite: "Pce", qte: 27, pu: 2 },
-    { lib: "Tonnelet latex blanc pour murs", unite: "Pce", qte: 5, pu: 10 }
-];
-
-let factureData = [
-    { lib: "Boîte Email blanc pour plinthes", unite: "Pce", qte: 27, pu: 2 },
-    { lib: "Tonnelet latex blanc pour murs", unite: "Pce", qte: 5, pu: 10 }
-];
-
-let factureAjoutData = [
-    { lib: "Boîte Email blanc pour plinthes", unite: "Pce", qte: 27, pu: 2 },
-    { lib: "Tonnelet latex blanc pour murs", unite: "Pce", qte: 5, pu: 10 },
-    { lib: "Diluant", unite: "Litre", qte: 30, pu: 1.5 }
-];
-
-let factureSoldeData = [
-    { lib: "Exécution de travaux de peinture en 15%", qte: 1, pu: 217.8 }
-];
-
-const configModules = {
-    'devis': {
-        getData: () => devisData,
-        hasLabour: true,
-        pctId: 'dev-main-oeuvre-pct',
-        valId: 'dev-main-oeuvre-val',
-        subId: 'dev-total',
-        globalId: 'dev-global',
-        lettersId: 'dev-lettres',
-        deviseId: 'devise-devis'
-    },
-    'facture-proforma': {
-        getData: () => factureProformaData,
-        hasLabour: true,
-        pctId: 'fp-main-oeuvre-pct',
-        valId: 'fp-main-oeuvre-val',
-        subId: 'fp-sous-total',
-        globalId: 'fp-global',
-        lettersId: 'fp-lettres',
-        deviseId: 'devise-facture-proforma'
-    },
-    'facture': {
-        getData: () => factureData,
-        hasLabour: true,
-        pctId: 'fact-main-oeuvre-pct',
-        valId: 'fact-main-oeuvre-val',
-        subId: 'fact-sous-total',
-        globalId: 'fact-global',
-        lettersId: 'fact-lettres',
-        deviseId: 'devise-facture'
-    },
-    'facture-ajout': {
-        getData: () => factureAjoutData,
-        hasLabour: true,
-        pctId: 'fa-main-oeuvre-pct',
-        valId: 'fa-main-oeuvre-val',
-        subId: 'fa-sous-total',
-        globalId: 'fa-global',
-        lettersId: 'fa-lettres',
-        deviseId: 'devise-facture-ajout'
-    },
-    'facture-solde': {
-        getData: () => factureSoldeData,
-        hasLabour: false,
-        globalId: 'fs-global',
-        lettersId: 'fs-lettres',
-        deviseId: 'devise-facture-solde'
-    }
-};
-
-function renderTable(type) {
-    const tbody = document.getElementById(`tbody-${type}`);
-    if (!tbody) return;
-    tbody.innerHTML = '';
-
-    if (type === 'devis') {
-        devisData.forEach((item, index) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td><input type="number" value="${item.qte}" onchange="updateLine('devis', ${index}, 'qte', this.value)" style="width:50px; text-align:center;"></td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('devis', ${index}, 'lib', this.value)" style="width:100%; min-width:120px; border:none; background:transparent;"></td>
-                <td><input type="number" step="any" value="${item.pu}" onchange="updateLine('devis', ${index}, 'pu', this.value)" style="width:65px; text-align:center;"></td>
-                <td class="pt-cell">${(item.qte * item.pu).toFixed(2)}</td>
-                <td class="no-print"><button class="btn-del" onclick="deleteLine('devis', ${index})">X</button></td>
-            `;
-            tbody.appendChild(tr);
-        });
-        calculerTotaux('devis');
-    } else if (type === 'livraison') {
-        livraisonData.forEach((item, index) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><input type="number" value="${item.qte}" onchange="updateLine('livraison', ${index}, 'qte', this.value)" style="width:55px; text-align:center;"></td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('livraison', ${index}, 'lib', this.value)" style="width:100%; min-width:130px; border:none; background:transparent;"></td>
-                <td><input type="number" value="${item.livree}" onchange="updateLine('livraison', ${index}, 'livree', this.value)" style="width:55px; text-align:center;"></td>
-                <td><input type="number" value="${item.commandee}" onchange="updateLine('livraison', ${index}, 'commandee', this.value)" style="width:55px; text-align:center;"></td>
-                <td class="no-print"><button class="btn-del" onclick="deleteLine('livraison', ${index})">X</button></td>
-            `;
-            tbody.appendChild(tr);
-        });
-    } else if (type === 'facture-solde') {
-        factureSoldeData.forEach((item, index) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('facture-solde', ${index}, 'lib', this.value)" style="width:100%; min-width:140px; border:none; background:transparent;"></td>
-                <td><input type="number" step="any" value="${item.qte}" onchange="updateLine('facture-solde', ${index}, 'qte', this.value)" style="width:60px; text-align:center;"></td>
-                <td><input type="number" step="any" value="${item.pu}" onchange="updateLine('facture-solde', ${index}, 'pu', this.value)" style="width:75px; text-align:center;"></td>
-                <td class="pt-cell">${(item.qte * item.pu).toFixed(2)}</td>
-                <td class="no-print"><button class="btn-del" onclick="deleteLine('facture-solde', ${index})">X</button></td>
-            `;
-            tbody.appendChild(tr);
-        });
-        calculerTotaux('facture-solde');
-    } else {
-        const data = configModules[type].getData();
-        data.forEach((item, index) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td><input type="text" value="${item.lib}" onchange="updateLine('${type}', ${index}, 'lib', this.value)" style="width:100%; min-width:120px; border:none; background:transparent;"></td>
-                <td><input type="text" value="${item.unite}" onchange="updateLine('${type}', ${index}, 'unite', this.value)" style="width:45px; border:none; text-align:center; background:transparent;"></td>
-                <td><input type="number" step="any" value="${item.qte}" onchange="updateLine('${type}', ${index}, 'qte', this.value)" style="width:55px; text-align:center;"></td>
-                <td><input type="number" step="any" value="${item.pu}" onchange="updateLine('${type}', ${index}, 'pu', this.value)" style="width:65px; text-align:center;"></td>
-                <td class="pt-cell">${(item.qte * item.pu).toFixed(2)}</td>
-                <td class="no-print"><button class="btn-del" onclick="deleteLine('${type}', ${index})">X</button></td>
-            `;
-            tbody.appendChild(tr);
-        });
-        calculerTotaux(type);
-    }
-    
-    if (isSelectingCells) {
-        document.querySelectorAll('.custom-table td').forEach(td => td.addEventListener('click', selectCell));
-    }
-}
-
-function updateLine(type, index, field, value) {
-    if (type === 'livraison') {
-        livraisonData[index][field] = (field === 'lib') ? value : (parseFloat(value) || 0);
-        saveDrafts();
-        return;
-    }
-    const cfg = configModules[type];
-    const data = cfg.getData();
-    data[index][field] = (field === 'qte' || field === 'pu') ? parseFloat(value) || 0 : value;
-    const row = document.getElementById(`tbody-${type}`).children[index];
-    row.querySelector('.pt-cell').innerText = (data[index].qte * data[index].pu).toFixed(2);
-    calculerTotaux(type);
-    saveDrafts();
-}
-
-function ajouterLigne(type) {
-    if (type === 'livraison') {
-        livraisonData.push({ qte: 1, lib: "Nouvel article livré", livree: 1, commandee: 1 });
-        renderTable('livraison');
-        saveDrafts();
-        return;
-    }
-    const cfg = configModules[type];
-    const data = cfg.getData();
-    if (type === 'devis') data.push({ qte: 1, lib: "Nouvel article", pu: 0 });
-    else if (type === 'facture-solde') data.push({ lib: "Nouvel article", qte: 1, pu: 0 });
-    else data.push({ lib: "Nouvel article", unite: "Pce", qte: 1, pu: 0 });
-    renderTable(type);
-    saveDrafts();
-}
-
-function deleteLine(type, index) {
-    if (confirm("Voulez-vous vraiment supprimer cette ligne ?")) {
-        if (type === 'livraison') {
-            livraisonData.splice(index, 1);
-            renderTable('livraison');
-            saveDrafts();
-            return;
+    function moinsDeCent(x) {
+        if (x < 10) return unites[x];
+        if (x < 20) return dixADixNeuf[x - 10];
+        const d = Math.floor(x / 10);
+        const u = x % 10;
+        if (d === 7 || d === 9) {
+            const reste = 10 + u;
+            const sep = (d === 7 && reste === 11) ? ' et ' : '-';
+            return dizaines[d] + sep + dixADixNeuf[u];
         }
-        const data = configModules[type].getData();
-        data.splice(index, 1);
-        renderTable(type);
-        saveDrafts();
-    }
-}
-
-// --- CALCULS ---
-function calculerTotaux(type) {
-    const cfg = configModules[type];
-    if (!cfg) return;
-    const data = cfg.getData();
-    let sousTotal = 0;
-    data.forEach(item => { sousTotal += (item.qte * item.pu); });
-
-    let totalGlobal = sousTotal;
-    if (cfg.hasLabour) {
-        const pctInput = document.getElementById(cfg.pctId);
-        const valInput = document.getElementById(cfg.valId);
-        const pourcentage = parseFloat(pctInput.value) || 0;
-        const mainOeuvreVal = sousTotal * (pourcentage / 100);
-        valInput.value = mainOeuvreVal.toFixed(2);
-        totalGlobal = sousTotal + mainOeuvreVal;
-        document.getElementById(cfg.subId).innerText = sousTotal.toFixed(2);
+        if (u === 0) return dizaines[d] + (d === 8 ? 's' : '');
+        if (u === 1 && d !== 8) return dizaines[d] + ' et un';
+        return dizaines[d] + '-' + unites[u];
     }
 
-    document.getElementById(cfg.globalId).innerText = totalGlobal.toFixed(2);
-    genererLettres(totalGlobal, type);
-}
-
-function changeDevise(type) {
-    const cfg = configModules[type];
-    if (!cfg) return;
-    const devise = document.getElementById(cfg.deviseId).value;
-    document.querySelectorAll(`#module-${type} .symbole-devise`).forEach(el => el.innerText = devise);
-    calculerTotaux(type);
-    saveDrafts();
-}
-
-// --- CONVERSION LETTRES ---
-function genererLettres(nombre, type) {
-    const cfg = configModules[type];
-    if (!cfg) return;
-    const deviseSelect = document.getElementById(cfg.deviseId).value;
-    const nomDevise = deviseSelect === '$' ? "Dollars américains" : "Francs congolais";
-    
-    let entier = Math.floor(nombre);
-    let decimal = Math.round((nombre - entier) * 100);
-    let texteDecimal = decimal > 0 ? `, ${decimal < 10 ? 'zéro ' : ''}${convertirEntier(decimal)}` : "";
-    
-    let texte = `${nomDevise} ${convertirEntier(entier)}${texteDecimal}`;
-    texte = texte.charAt(0).toUpperCase() + texte.slice(1).toLowerCase();
-    
-    document.getElementById(cfg.lettersId).innerText = texte;
-}
-
-function convertirEntier(n) {
-    if (n === 0) return "zéro";
-    const unites = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
-    const dizaines = ["", "dix", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante-dix", "quatre-vingt", "quatre-vingt-dix"];
-    
-    if (n < 20) return unites[n];
-    if (n < 100) {
-        let d = Math.floor(n / 10);
-        let u = n % 10;
-        if (d === 7 || d === 9) return dizaines[d - 1] + "-" + unites[10 + u];
-        return dizaines[d] + (u === 1 && d !== 8 ? "-et-un" : (u > 0 ? "-" + unites[u] : ""));
+    function moinsDeMille(x) {
+        if (x < 100) return moinsDeCent(x);
+        const c = Math.floor(x / 100);
+        const r = x % 100;
+        let prefix = c === 1 ? 'cent' : unites[c] + ' cent';
+        if (c > 1 && r === 0) prefix += 's';
+        return r === 0 ? prefix : prefix + ' ' + moinsDeCent(r);
     }
-    if (n < 1000) {
-        let c = Math.floor(n / 100);
-        let r = n % 100;
-        let cent = c === 1 ? "cent" : unites[c] + " cent";
-        return cent + (r > 0 ? " " + convertirEntier(r) : "");
-    }
-    if (n < 1000000) {
-        let m = Math.floor(n / 1000);
-        let r = n % 1000;
-        let mille = m === 1 ? "mille" : convertirEntier(m) + " mille";
-        return mille + (r > 0 ? " " + convertirEntier(r) : "");
-    }
-    return n.toString();
+
+    const parts = [];
+    const milliards = Math.floor(n / 1000000000);
+    const millions = Math.floor((n % 1000000000) / 1000000);
+    const milliers = Math.floor((n % 1000000) / 1000);
+    const reste = n % 1000;
+
+    if (milliards > 0) parts.push(moinsDeMille(milliards) + (milliards > 1 ? ' milliards' : ' milliard'));
+    if (millions > 0) parts.push(moinsDeMille(millions) + (millions > 1 ? ' millions' : ' million'));
+    if (milliers > 0) parts.push(milliers === 1 ? 'mille' : moinsDeMille(milliers) + ' mille');
+    if (reste > 0) parts.push(moinsDeMille(reste));
+
+    return parts.join(' ');
 }
 
-// --- SIGNATURE DIRECTE AU POINT DE CONTACT ---
-function initSignature(canvasId) {
-    const canvas = document.getElementById(canvasId);
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let drawing = false;
-    let lastPos = null;
+function formaterMontantEnLettres(montant, devise) {
+    const entier = Math.floor(Math.abs(Number(montant) || 0));
+    const centimes = Math.round((Math.abs(Number(montant) || 0) - entier) * 100);
+    const nomDevise = devise === 'FC'
+        ? (entier > 1 ? 'Francs Congolais' : 'Franc Congolais')
+        : (entier > 1 ? 'Dollars américains' : 'Dollar américain');
 
-    const getPos = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    let texte = `${nombreEnLettresFR(entier)} ${nomDevise}`;
+    if (centimes > 0) {
+        texte += ` et ${nombreEnLettresFR(centimes)} centimes`;
+    }
+    return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
 
-        return { 
-            x: (clientX - rect.left) * scaleX, 
-            y: (clientY - rect.top) * scaleY 
-        };
+/* --- GESTION DES LIGNES & CALCULS --- */
+function renumeroterLignes(tbody) {
+    if (!tbody) return;
+    Array.from(tbody.querySelectorAll('tr')).forEach((tr, idx) => {
+        const firstTd = tr.querySelector('td.col-num');
+        if (firstTd) firstTd.textContent = idx + 1;
+    });
+}
+
+function ajouterLigne(module, preset = null) {
+    const tbodyMap = {
+        'devis': 'tbody-devis',
+        'livraison': 'tbody-livraison',
+        'facture-proforma': 'tbody-facture-proforma',
+        'facture': 'tbody-facture',
+        'facture-ajout': 'tbody-facture-ajout',
+        'facture-solde': 'tbody-facture-solde'
     };
+    const tbody = document.getElementById(tbodyMap[module]);
+    if (!tbody) return;
+    const rowIndex = tbody.children.length + 1;
+    const tr = document.createElement('tr');
 
-    const drawSegment = (from, to) => {
-        ctx.save();
-        ctx.lineWidth = 2.4;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = currentSignatureColor;
-        ctx.globalAlpha = 1.0;
-        ctx.beginPath();
-        ctx.moveTo(from.x, from.y);
-        ctx.lineTo(to.x, to.y);
-        ctx.stroke();
-        ctx.restore();
+    if (module === 'livraison') {
+        tr.innerHTML = `
+            <td><input type="number" value="${preset?.qte ?? 1}" style="width:65px;"></td>
+            <td><input type="text" value="${preset?.des ?? ''}" placeholder="Désignation" style="width:100%;"></td>
+            <td><input type="number" value="${preset?.livree ?? 1}" style="width:65px;"></td>
+            <td><input type="number" value="${preset?.commandee ?? 1}" style="width:65px;"></td>
+            <td class="no-print"><button type="button" class="clear-btn" onclick="this.closest('tr').remove(); scheduleAutoSave();">✕</button></td>
+        `;
+    } else if (module === 'facture-solde') {
+        tr.innerHTML = `
+            <td class="col-num">${rowIndex}</td>
+            <td><input type="text" value="${preset?.des ?? ''}" placeholder="Libellé" style="width:100%;"></td>
+            <td><input type="number" value="${preset?.qte ?? 1}" class="row-qte" oninput="calculerTotaux('${module}')" style="width:65px;"></td>
+            <td><input type="number" value="${preset?.pu ?? 0}" step="any" class="row-pu" oninput="calculerTotaux('${module}')" style="width:85px;"></td>
+            <td class="row-pt">0</td>
+            <td class="no-print"><button type="button" class="clear-btn" onclick="const tb=this.closest('tbody'); this.closest('tr').remove(); renumeroterLignes(tb); calculerTotaux('${module}');">✕</button></td>
+        `;
+    } else if (module === 'devis') {
+        tr.innerHTML = `
+            <td class="col-num">${rowIndex}</td>
+            <td><input type="number" value="${preset?.qte ?? 1}" class="row-qte" oninput="calculerTotaux('${module}')" style="width:65px;"></td>
+            <td><input type="text" value="${preset?.des ?? ''}" placeholder="Libellé" style="width:100%;"></td>
+            <td><input type="number" value="${preset?.pu ?? 0}" step="any" class="row-pu" oninput="calculerTotaux('${module}')" style="width:85px;"></td>
+            <td class="row-pt">0</td>
+            <td class="no-print"><button type="button" class="clear-btn" onclick="const tb=this.closest('tbody'); this.closest('tr').remove(); renumeroterLignes(tb); calculerTotaux('${module}');">✕</button></td>
+        `;
+    } else {
+        tr.innerHTML = `
+            <td class="col-num">${rowIndex}</td>
+            <td><input type="text" value="${preset?.des ?? ''}" placeholder="Désignation" style="width:100%;"></td>
+            <td><input type="text" value="${preset?.unite ?? 'Forfait'}" style="width:75px;"></td>
+            <td><input type="number" value="${preset?.qte ?? 1}" class="row-qte" oninput="calculerTotaux('${module}')" style="width:65px;"></td>
+            <td><input type="number" value="${preset?.pu ?? 0}" step="any" class="row-pu" oninput="calculerTotaux('${module}')" style="width:85px;"></td>
+            <td class="row-pt">0</td>
+            <td class="no-print"><button type="button" class="clear-btn" onclick="const tb=this.closest('tbody'); this.closest('tr').remove(); renumeroterLignes(tb); calculerTotaux('${module}');">✕</button></td>
+        `;
+    }
+    tbody.appendChild(tr);
+    calculerTotaux(module);
+}
+
+function calculerTotaux(module) {
+    const tbodyMap = {
+        'devis': 'tbody-devis',
+        'facture-proforma': 'tbody-facture-proforma',
+        'facture': 'tbody-facture',
+        'facture-ajout': 'tbody-facture-ajout',
+        'facture-solde': 'tbody-facture-solde'
     };
+    const tbody = document.getElementById(tbodyMap[module]);
+    if (!tbody) return;
 
-    const start = (e) => {
-        e.preventDefault();
-        drawing = true;
-        lastPos = getPos(e);
-    };
+    let somme = 0;
+    tbody.querySelectorAll('tr').forEach(tr => {
+        const qte = parseFloat(tr.querySelector('.row-qte')?.value || 0);
+        const pu = parseFloat(tr.querySelector('.row-pu')?.value || 0);
+        const pt = qte * pu;
+        somme += pt;
+        const ptCell = tr.querySelector('.row-pt');
+        if (ptCell) ptCell.textContent = pt.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+    });
 
-    const move = (e) => {
-        e.preventDefault();
-        if (!drawing || !lastPos) return;
-        const pos = getPos(e);
-        drawSegment(lastPos, pos);
-        lastPos = pos;
-    };
+    const dev = document.getElementById(`devise-${module}`)?.value || '$';
 
-    const end = (e) => {
-        e.preventDefault();
-        drawing = false;
-        lastPos = null;
-    };
+    if (module === 'devis') {
+        const pct = parseFloat(document.getElementById('dev-main-oeuvre-pct')?.value || 0);
+        const mo = somme * (pct / 100);
+        const totalGlobal = somme + mo;
+        if (document.getElementById('dev-total')) document.getElementById('dev-total').textContent = somme.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('dev-main-oeuvre-val')) document.getElementById('dev-main-oeuvre-val').value = mo.toFixed(2);
+        if (document.getElementById('dev-global')) document.getElementById('dev-global').textContent = totalGlobal.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('dev-lettres')) document.getElementById('dev-lettres').textContent = formaterMontantEnLettres(totalGlobal, dev);
+    } else if (module === 'facture-proforma') {
+        const pct = parseFloat(document.getElementById('fp-main-oeuvre-pct')?.value || 0);
+        const mo = somme * (pct / 100);
+        const totalGlobal = somme + mo;
+        if (document.getElementById('fp-sous-total')) document.getElementById('fp-sous-total').textContent = somme.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('fp-main-oeuvre-val')) document.getElementById('fp-main-oeuvre-val').value = mo.toFixed(2);
+        if (document.getElementById('fp-global')) document.getElementById('fp-global').textContent = totalGlobal.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('fp-lettres')) document.getElementById('fp-lettres').textContent = formaterMontantEnLettres(totalGlobal, dev);
+    } else if (module === 'facture') {
+        const pct = parseFloat(document.getElementById('fact-main-oeuvre-pct')?.value || 0);
+        const mo = somme * (pct / 100);
+        const totalGlobal = somme + mo;
+        if (document.getElementById('fact-sous-total')) document.getElementById('fact-sous-total').textContent = somme.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('fact-main-oeuvre-val')) document.getElementById('fact-main-oeuvre-val').value = mo.toFixed(2);
+        if (document.getElementById('fact-global')) document.getElementById('fact-global').textContent = totalGlobal.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('fact-lettres')) document.getElementById('fact-lettres').textContent = formaterMontantEnLettres(totalGlobal, dev);
+    } else if (module === 'facture-ajout') {
+        const pct = parseFloat(document.getElementById('fa-main-oeuvre-pct')?.value || 0);
+        const mo = somme * (pct / 100);
+        const totalGlobal = somme + mo;
+        if (document.getElementById('fa-sous-total')) document.getElementById('fa-sous-total').textContent = somme.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('fa-main-oeuvre-val')) document.getElementById('fa-main-oeuvre-val').value = mo.toFixed(2);
+        if (document.getElementById('fa-global')) document.getElementById('fa-global').textContent = totalGlobal.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('fa-lettres')) document.getElementById('fa-lettres').textContent = formaterMontantEnLettres(totalGlobal, dev);
+    } else if (module === 'facture-solde') {
+        if (document.getElementById('fs-global')) document.getElementById('fs-global').textContent = somme.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        if (document.getElementById('fs-lettres')) document.getElementById('fs-lettres').textContent = formaterMontantEnLettres(somme, dev);
+    }
 
-    canvas.addEventListener('mousedown', start);
-    canvas.addEventListener('mousemove', move);
-    canvas.addEventListener('mouseup', end);
-    canvas.addEventListener('mouseout', end);
-    
-    canvas.addEventListener('touchstart', start, { passive: false });
-    canvas.addEventListener('touchmove', move, { passive: false });
-    canvas.addEventListener('touchend', end);
+    scheduleAutoSave();
+}
+
+function changeDevise(module) {
+    const dev = document.getElementById(`devise-${module}`)?.value || '$';
+    const container = document.getElementById(`module-${module}`);
+    if (container) {
+        container.querySelectorAll('.symbole-devise').forEach(el => { el.textContent = dev; });
+    }
+    calculerTotaux(module);
+}
+
+/* --- SIGNATURES TACTILES & SOURIS --- */
+function initSignaturePads() {
+    document.querySelectorAll('canvas.signature-pad-transparent').forEach(canvas => {
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        }
+
+        function startDraw(e) {
+            e.preventDefault();
+            drawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function draw(e) {
+            if (!drawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.strokeStyle = currentSignatureColor;
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDraw() {
+            if (drawing) {
+                drawing = false;
+                scheduleAutoSave();
+            }
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDraw);
+
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDraw);
+    });
 }
 
 function clearCanvas(canvasId) {
-    const canvas = document.getElementById(canvasId);
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const c = document.getElementById(canvasId);
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    scheduleAutoSave();
 }
 
-function bindControls() {
-    document.getElementById('btn-forgot-pwd')?.addEventListener('click', () => openAuthModal('forgot'));
-    document.getElementById('btn-change-pwd')?.addEventListener('click', () => openAuthModal('change'));
-    document.getElementById('btn-close-auth-modal')?.addEventListener('click', closeAuthModal);
-    document.getElementById('btn-save-forgot-pin')?.addEventListener('click', () => confirmForgotPassword(false));
-    document.getElementById('btn-reset-default-pin')?.addEventListener('click', () => confirmForgotPassword(true));
-    document.getElementById('btn-confirm-change-pin')?.addEventListener('click', confirmChangePassword);
-
-    document.getElementById('header-wordart')?.addEventListener('change', onHeaderWordArtChange);
-    ['grad-c1', 'grad-c2', 'grad-c3', 'grad-c4'].forEach(id => {
-        const el = document.getElementById(id);
-        el?.addEventListener('input', updateHeaderStyle);
-        el?.addEventListener('change', updateHeaderStyle);
+function updateSignatureColor(color) {
+    currentSignatureColor = color;
+    document.querySelectorAll('.sig-color-picker, #signature-color').forEach(inp => {
+        inp.value = color;
     });
-    document.getElementById('grad-angle')?.addEventListener('change', updateHeaderStyle);
-    document.getElementById('grad-shadow')?.addEventListener('change', updateHeaderStyle);
-    document.getElementById('header-bold')?.addEventListener('change', updateHeaderStyle);
-    document.getElementById('header-italic')?.addEventListener('change', updateHeaderStyle);
 }
 
-// --- INITIALISATION ---
-document.addEventListener('DOMContentLoaded', () => {
-    hydrateAllLogosInstant();
+/* --- SAUVEGARDE AUTOMATIQUE & ARCHIVES --- */
+let autoSaveTimer = null;
 
-    const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
-    applyThemeMode(savedTheme);
+function scheduleAutoSave() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(saveAllDocumentsState, 350);
+}
 
-    checkExistingSession();
-    loadDrafts();
-    loadSavedStamps();
-    loadArchives();
-    bindControls();
-    initSwipeGestures();
-    toggleCustomGradientBox();
-    updateHeaderStyle();
+function captureAllModulesSnapshot() {
+    const modules = ['devis', 'livraison', 'facture-proforma', 'facture', 'facture-ajout', 'facture-solde', 'planning'];
+    const snapshot = {};
 
-    renderTable('devis');
-    renderTable('livraison');
-    renderTable('facture-proforma');
-    renderTable('facture');
-    renderTable('facture-ajout');
-    renderTable('facture-solde');
+    modules.forEach(mod => {
+        const container = document.getElementById(`module-${mod}`);
+        if (!container) return;
 
-    document.querySelectorAll('.document-container input, .document-container select, #side-menu input, #side-menu select').forEach(el => {
-        if (el.type === 'file') return;
-        el.addEventListener('change', saveDrafts);
-        el.addEventListener('input', saveDrafts);
+        const inputs = Array.from(container.querySelectorAll('input:not([type="file"]):not([type="color"]), select')).map(el => ({
+            val: el.value
+        }));
+        const editables = Array.from(container.querySelectorAll('[contenteditable="true"]')).map(el => el.innerHTML);
+        const images = Array.from(container.querySelectorAll('img[id]')).map(img => ({
+            id: img.id,
+            src: img.getAttribute('src') || '',
+            visible: img.style.display !== 'none'
+        }));
+        const canvases = Array.from(container.querySelectorAll('canvas[id]')).map(c => ({
+            id: c.id,
+            dataUrl: c.toDataURL('image/png')
+        }));
+
+        snapshot[mod] = { inputs, editables, images, canvases };
     });
 
-    document.querySelectorAll('.document-container [contenteditable="true"]').forEach(el => {
-        el.addEventListener('input', saveDrafts);
-        el.addEventListener('blur', saveDrafts);
-    });
-    
-    [
-        'canvas-devis',
-        'canvas-livraison-reception',
-        'canvas-livraison-envoi',
-        'canvas-facture-proforma',
-        'canvas-facture',
-        'canvas-facture-ajout',
-        'canvas-facture-solde',
-        'canvas-planning'
-    ].forEach(initSignature);
+    return snapshot;
+}
 
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('SW enregistré :', reg.scope))
-                .catch(err => console.log('SW Error :', err));
+function restoreModulesSnapshot(snapshot, onlyModule = null) {
+    if (!snapshot) return;
+    const modules = onlyModule ? [onlyModule] : Object.keys(snapshot);
+
+    modules.forEach(mod => {
+        const data = snapshot[mod];
+        const container = document.getElementById(`module-${mod}`);
+        if (!data || !container) return;
+
+        const inputs = Array.from(container.querySelectorAll('input:not([type="file"]):not([type="color"]), select'));
+        data.inputs?.forEach((item, idx) => {
+            if (inputs[idx]) inputs[idx].value = item.val;
+        });
+
+        const editables = Array.from(container.querySelectorAll('[contenteditable="true"]'));
+        data.editables?.forEach((html, idx) => {
+            if (editables[idx]) editables[idx].innerHTML = html;
+        });
+
+        data.images?.forEach(imgState => {
+            const img = document.getElementById(imgState.id);
+            if (img && imgState.src) {
+                img.src = imgState.src;
+                img.style.display = imgState.visible ? 'block' : 'none';
+                if (imgState.visible) {
+                    const hint = document.getElementById(imgState.id.replace('img-', 'placeholder-'));
+                    if (hint) hint.style.display = 'none';
+                }
+            }
+        });
+
+        data.canvases?.forEach(cState => {
+            const c = document.getElementById(cState.id);
+            if (c && cState.dataUrl) {
+                const ctx = c.getContext('2d');
+                const imageObj = new Image();
+                imageObj.onload = () => {
+                    ctx.clearRect(0, 0, c.width, c.height);
+                    ctx.drawImage(imageObj, 0, 0);
+                };
+                imageObj.src = cState.dataUrl;
+            }
+        });
+
+        if (mod !== 'planning' && mod !== 'livraison') {
+            calculerTotaux(mod);
+        }
+    });
+}
+
+function saveAllDocumentsState() {
+    try {
+        localStorage.setItem(AUTOSAVE_STORAGE_KEY, JSON.stringify(captureAllModulesSnapshot()));
+    } catch (e) {}
+}
+
+function restoreAutoSavedDocuments() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(AUTOSAVE_STORAGE_KEY) || 'null');
+        if (saved) restoreModulesSnapshot(saved);
+    } catch (e) {}
+}
+
+function getArchives() {
+    try { return JSON.parse(localStorage.getItem(ARCHIVES_STORAGE_KEY) || '[]'); } catch (e) { return []; }
+}
+
+function setArchives(list) {
+    try { localStorage.setItem(ARCHIVES_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    updateArchiveCounters();
+}
+
+function updateArchiveCounters() {
+    const count = getArchives().length;
+    const menuBadge = document.getElementById('menu-archive-count');
+    if (menuBadge) menuBadge.textContent = count;
+    document.querySelectorAll('.archive-count-badge').forEach(el => { el.textContent = count; });
+}
+
+function getActiveModuleName() {
+    const active = document.querySelector('.document-container.active');
+    return active ? active.id.replace('module-', '') : 'devis';
+}
+
+function archiveCurrentDocument() {
+    const mod = getActiveModuleName();
+    if (mod === 'archives' || mod === 'accueil') return;
+    const container = document.getElementById(`module-${mod}`);
+    const num = container?.querySelector('.doc-num-input')?.value || '';
+    const snapshot = captureAllModulesSnapshot();
+    const list = getArchives();
+
+    list.unshift({
+        id: String(Date.now()),
+        module: mod,
+        title: `${mod.toUpperCase()} ${num ? 'N° ' + num : ''}`.trim(),
+        date: new Date().toLocaleString('fr-FR'),
+        snapshot: snapshot[mod]
+    });
+    setArchives(list);
+    alert(`Document archivé (${mod.toUpperCase()}).`);
+}
+
+function openArchivedDocument(id) {
+    const item = getArchives().find(it => it.id === id);
+    if (!item) return;
+    switchTab(item.module, null);
+    if (item.snapshot) {
+        restoreModulesSnapshot({ [item.module]: item.snapshot }, item.module);
+    }
+}
+
+function renderArchives(filter = 'all') {
+    const container = document.getElementById('archives-list');
+    if (!container) return;
+    const items = getArchives().filter(item => filter === 'all' || item.module === filter);
+    if (!items.length) {
+        container.innerHTML = '<p>Aucune archive dans cette catégorie.</p>';
+        return;
+    }
+    container.innerHTML = items.map(it => `
+        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc; color:#0f172a;">
+            <strong style="font-size:13px; display:block;">${it.title}</strong>
+            <div style="font-size:11px; opacity:0.75; margin:4px 0 8px;">${it.date}</div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="mini-btn" onclick="openArchivedDocument('${it.id}')">📂 Ouvrir</button>
+                <button type="button" class="clear-btn" onclick="deleteArchive('${it.id}')">Supprimer</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function deleteArchive(id) {
+    setArchives(getArchives().filter(it => it.id !== id));
+    renderArchives('all');
+}
+
+function filterArchives(cat, btn) {
+    document.querySelectorAll('.archive-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderArchives(cat);
+}
+
+/* --- NAVIGATION, GESTES TACTILES, AUTHENTIFICATION & IMPRESSION --- */
+function toggleMenu() {
+    document.getElementById('side-menu')?.classList.toggle('open');
+}
+
+function switchTab(tabName, btnElement) {
+    document.querySelectorAll('.document-container').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(`module-${tabName}`);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnElement) {
+        btnElement.classList.add('active');
+    } else {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            if (b.getAttribute('onclick')?.includes(`'${tabName}'`)) b.classList.add('active');
         });
     }
+
+    if (navigationHistory[navigationHistory.length - 1] !== tabName) {
+        navigationHistory.push(tabName);
+    }
+    document.getElementById('side-menu')?.classList.remove('open');
+    if (tabName === 'archives') renderArchives('all');
+}
+
+function openModuleFromHome(tabName) {
+    switchTab(tabName, null);
+}
+
+function goBack() {
+    if (navigationHistory.length > 1) {
+        navigationHistory.pop();
+        const prev = navigationHistory[navigationHistory.length - 1];
+        document.querySelectorAll('.document-container').forEach(el => el.classList.remove('active'));
+        document.getElementById(`module-${prev}`)?.classList.add('active');
+    }
+}
+
+function initSwipeNavigation() {
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.addEventListener('touchstart', e => {
+        if (e.target.closest('canvas')) return;
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+        if (e.target.closest('canvas')) return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) < 75 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+        const menu = document.getElementById('side-menu');
+        if (dx > 75 && touchStartX < 40) {
+            menu?.classList.add('open');
+        } else if (dx < -75 && menu?.classList.contains('open')) {
+            menu.classList.remove('open');
+        }
+    }, { passive: true });
+}
+
+function toggleThemeMode() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    document.querySelectorAll('.theme-icon').forEach(el => { el.textContent = isDark ? '☀️' : '🌙'; });
+    document.querySelectorAll('.theme-label').forEach(el => { el.textContent = isDark ? 'Clair' : 'Sombre'; });
+}
+
+function getStoredPin() {
+    try { return localStorage.getItem(AUTH_PIN_KEY) || '1234'; } catch (e) { return '1234'; }
+}
+
+function setStoredPin(pin) {
+    try { localStorage.setItem(AUTH_PIN_KEY, pin); } catch (e) {}
+}
+
+function showAppShell(userName) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    document.getElementById('active-user-display').textContent = userName || 'Dedick MPIANA';
+    document.getElementById('home-user-name').textContent = userName || 'Dedick MPIANA';
+    hydrateAllLogosInstant();
+    restoreAllStampOffsets();
+    restoreHeaderStyleState();
+}
+
+function handleLogin(event) {
+    event.preventDefault();
+    const user = document.getElementById('login-user').value.trim() || 'Dedick MPIANA';
+    const pin = document.getElementById('login-pin').value;
+    const remember = document.getElementById('login-remember').checked;
+    const errEl = document.getElementById('login-error');
+
+    if (pin !== getStoredPin()) {
+        errEl.textContent = 'Code incorrect (code par défaut : 1234).';
+        errEl.style.display = 'block';
+        return;
+    }
+    errEl.style.display = 'none';
+    try {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ loggedIn: true, user, remember }));
+    } catch (e) {}
+    showAppShell(user);
+}
+
+function logoutApp() {
+    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+    document.getElementById('side-menu')?.classList.remove('open');
+    document.getElementById('app-shell').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    const pinInp = document.getElementById('login-pin');
+    if (pinInp) pinInp.value = '';
+}
+
+function setupPasswordPanels() {
+    const modalBox = document.getElementById('auth-modal-box');
+    const forgotPanel = document.getElementById('forgot-password-panel');
+    const changePanel = document.getElementById('change-password-panel');
+    const titleEl = document.getElementById('auth-subpanel-title');
+    const feedbackEl = document.getElementById('subpanel-feedback');
+
+    document.getElementById('btn-forgot-pwd')?.addEventListener('click', () => {
+        modalBox.style.display = 'block';
+        forgotPanel.style.display = 'block';
+        changePanel.style.display = 'none';
+        titleEl.textContent = 'Mot de passe oublié';
+        feedbackEl.style.display = 'none';
+    });
+
+    document.getElementById('btn-change-pwd')?.addEventListener('click', () => {
+        modalBox.style.display = 'block';
+        forgotPanel.style.display = 'none';
+        changePanel.style.display = 'block';
+        titleEl.textContent = 'Changer le mot de passe';
+        feedbackEl.style.display = 'none';
+    });
+
+    document.getElementById('btn-close-auth-modal')?.addEventListener('click', () => {
+        modalBox.style.display = 'none';
+    });
+
+    document.getElementById('btn-save-forgot-pin')?.addEventListener('click', () => {
+        const val = document.getElementById('reset-new-pin').value.trim();
+        if (!val) return;
+        setStoredPin(val);
+        feedbackEl.textContent = 'Nouveau code enregistré.';
+        feedbackEl.style.display = 'block';
+    });
+
+    document.getElementById('btn-reset-default-pin')?.addEventListener('click', () => {
+        setStoredPin('1234');
+        feedbackEl.textContent = 'Code réinitialisé sur 1234.';
+        feedbackEl.style.display = 'block';
+    });
+
+    document.getElementById('btn-confirm-change-pin')?.addEventListener('click', () => {
+        const curr = document.getElementById('current-pin-input').value;
+        const next = document.getElementById('new-pin-input').value.trim();
+        const conf = document.getElementById('confirm-pin-input').value.trim();
+        if (curr !== getStoredPin()) {
+            feedbackEl.textContent = 'Mot de passe actuel incorrect.';
+            feedbackEl.style.display = 'block';
+            return;
+        }
+        if (!next || next !== conf) {
+            feedbackEl.textContent = 'La confirmation ne correspond pas.';
+            feedbackEl.style.display = 'block';
+            return;
+        }
+        setStoredPin(next);
+        feedbackEl.textContent = 'Mot de passe mis à jour.';
+        feedbackEl.style.display = 'block';
+    });
+}
+
+function openPrintPreview() {
+    const panel = document.getElementById('print-options-panel');
+    if (panel) panel.style.display = 'block';
+    applyPrintOptions();
+}
+
+function closePrintPreview() {
+    const panel = document.getElementById('print-options-panel');
+    if (panel) panel.style.display = 'none';
+}
+
+function applyPrintOptions() {
+    const font = document.getElementById('print-font-family')?.value;
+    const size = document.getElementById('print-font-size')?.value;
+    const activeDoc = document.querySelector('.document-container.active');
+    if (activeDoc && font) activeDoc.style.fontFamily = font;
+    if (activeDoc && size) activeDoc.style.fontSize = `${size}px`;
+}
+
+function triggerActualPrint() {
+    applyPrintOptions();
+    window.print();
+}
+
+function incrementDocumentNumber() {
+    const activeDoc = document.querySelector('.document-container.active');
+    const inp = activeDoc?.querySelector('.doc-num-input');
+    if (!inp) return;
+    const m = inp.value.match(/(\d+)/);
+    if (m) {
+        const nextNum = String(parseInt(m[1], 10) + 1).padStart(m[1].length, '0');
+        inp.value = inp.value.replace(m[1], nextNum);
+        scheduleAutoSave();
+    }
+}
+
+function resetCurrentModule() {
+    const mod = getActiveModuleName();
+    if (mod === 'archives' || mod === 'accueil') return;
+    const tbody = document.getElementById(`module-${mod}`)?.querySelector('tbody');
+    if (tbody) {
+        tbody.innerHTML = '';
+        ajouterLigne(mod);
+        calculerTotaux(mod);
+    }
+}
+
+function updateTableStyle() {
+    const font = document.getElementById('table-font')?.value || 'Times New Roman';
+    const size = document.getElementById('table-size')?.value || '14';
+    const color = document.getElementById('table-color')?.value || '#000000';
+    document.querySelectorAll('.custom-table').forEach(tbl => {
+        tbl.style.fontFamily = font;
+        tbl.style.fontSize = `${size}px`;
+        tbl.style.color = color;
+    });
+}
+
+function toggleCellSelection() {
+    selectCellsMode = !selectCellsMode;
+    const btn = document.getElementById('btn-select-cells');
+    if (btn) btn.style.background = selectCellsMode ? '#0284c7' : '#555';
+}
+
+function applyCellColor() {
+    const color = document.getElementById('table-cell-color')?.value || '#ffffff';
+    selectedTableCells.forEach(td => {
+        td.style.backgroundColor = color;
+        td.style.outline = '';
+    });
+    selectedTableCells.clear();
+}
+
+document.addEventListener('click', e => {
+    if (!selectCellsMode) return;
+    const td = e.target.closest('td, th');
+    if (td && td.closest('.custom-table')) {
+        if (selectedTableCells.has(td)) {
+            selectedTableCells.delete(td);
+            td.style.outline = '';
+        } else {
+            selectedTableCells.add(td);
+            td.style.outline = '2px solid #0284c7';
+        }
+    }
+});
+
+document.addEventListener('input', e => {
+    if (e.target.closest('.document-container')) {
+        scheduleAutoSave();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    try {
+        if (localStorage.getItem(THEME_STORAGE_KEY) === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.querySelectorAll('.theme-icon').forEach(el => { el.textContent = '☀️'; });
+            document.querySelectorAll('.theme-label').forEach(el => { el.textContent = 'Clair'; });
+        }
+    } catch (e) {}
+
+    hydrateAllLogosInstant();
+    initSignaturePads();
+    initSwipeNavigation();
+    setupPasswordPanels();
+    renderSavedStampsList();
+    updateArchiveCounters();
+
+    ['devis', 'livraison', 'facture-proforma', 'facture', 'facture-ajout', 'facture-solde'].forEach(mod => {
+        ajouterLigne(mod);
+    });
+
+    restoreAutoSavedDocuments();
+    restoreHeaderStyleState();
+    restoreAllStampOffsets();
+
+    try {
+        const sess = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
+        if (sess && sess.loggedIn && sess.remember) {
+            showAppShell(sess.user);
+        }
+    } catch (e) {}
 });
