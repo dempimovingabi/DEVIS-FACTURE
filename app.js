@@ -20,6 +20,202 @@ let memoryPinFallback = DEFAULT_AUTH_PIN;
 let memorySessionFallback = null;
 let memoryThemeFallback = 'light';
 
+/* --- AUTHENTIFICATION DIRECTE & GARANTIE --- */
+function getStoredPin() {
+    try {
+        const val = localStorage.getItem(AUTH_PIN_KEY);
+        return val !== null && val !== '' ? String(val).trim() : memoryPinFallback;
+    } catch (e) {
+        return memoryPinFallback;
+    }
+}
+
+function setStoredPin(pin) {
+    const cleanPin = String(pin || DEFAULT_AUTH_PIN).trim();
+    memoryPinFallback = cleanPin;
+    try {
+        localStorage.setItem(AUTH_PIN_KEY, cleanPin);
+    } catch (e) {}
+}
+
+function showAppShell(userName) {
+    const loginScreen = document.getElementById('login-screen');
+    const appShell = document.getElementById('app-shell');
+    const activeUserDisplay = document.getElementById('active-user-display');
+    const homeUserName = document.getElementById('home-user-name');
+
+    if (loginScreen) loginScreen.style.display = 'none';
+    if (appShell) appShell.style.display = 'block';
+    if (activeUserDisplay) activeUserDisplay.textContent = userName || 'Dedick MPIANA';
+    if (homeUserName) homeUserName.textContent = userName || 'Dedick MPIANA';
+
+    try { hydrateAllLogosInstant(); } catch (e) {}
+    try { initSignaturePads(); } catch (e) {}
+    try { restoreAllStampOffsets(); } catch (e) {}
+    try { restoreHeaderStyleState(); } catch (e) {}
+}
+
+function handleLogin(event) {
+    if (event) event.preventDefault();
+
+    const userInput = document.getElementById('login-user');
+    const pinInput = document.getElementById('login-pin');
+    const rememberInput = document.getElementById('login-remember');
+    const errEl = document.getElementById('login-error');
+    const okEl = document.getElementById('login-success');
+
+    const user = (userInput && userInput.value ? userInput.value : 'Dedick MPIANA').trim() || 'Dedick MPIANA';
+    const pin = pinInput ? String(pinInput.value).trim() : '';
+    const remember = rememberInput ? !!rememberInput.checked : true;
+    const expectedPin = getStoredPin();
+
+    if (errEl) errEl.style.display = 'none';
+    if (okEl) okEl.style.display = 'none';
+
+    if (!pin) {
+        if (errEl) {
+            errEl.textContent = `Veuillez entrer votre code d'accès (défaut : ${expectedPin}).`;
+            errEl.style.display = 'block';
+        }
+        return false;
+    }
+
+    if (pin !== expectedPin) {
+        if (errEl) {
+            errEl.textContent = `Mot de passe incorrect. Code actuel : ${expectedPin}`;
+            errEl.style.display = 'block';
+        }
+        return false;
+    }
+
+    const sessionData = { loggedIn: true, user, remember };
+    memorySessionFallback = sessionData;
+    try {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
+    } catch (e) {}
+
+    if (okEl) {
+        okEl.textContent = 'Connexion réussie...';
+        okEl.style.display = 'block';
+    }
+
+    showAppShell(user);
+    return false;
+}
+
+function logoutApp() {
+    memorySessionFallback = null;
+    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+
+    const sideMenu = document.getElementById('side-menu');
+    const appShell = document.getElementById('app-shell');
+    const loginScreen = document.getElementById('login-screen');
+    const pinInp = document.getElementById('login-pin');
+    const okEl = document.getElementById('login-success');
+    const errEl = document.getElementById('login-error');
+
+    if (sideMenu) sideMenu.classList.remove('open');
+    if (appShell) appShell.style.display = 'none';
+    if (loginScreen) loginScreen.style.display = 'flex';
+    if (pinInp) pinInp.value = '';
+    if (okEl) okEl.style.display = 'none';
+    if (errEl) errEl.style.display = 'none';
+}
+
+function setSubpanelFeedback(msg, isError = false) {
+    const feedbackEl = document.getElementById('subpanel-feedback');
+    if (!feedbackEl) return;
+    feedbackEl.textContent = msg;
+    feedbackEl.style.display = 'block';
+    feedbackEl.style.color = isError ? '#dc2626' : '#16a34a';
+}
+
+function openAuthSubpanel(mode) {
+    const modalBox = document.getElementById('auth-modal-box');
+    const forgotPanel = document.getElementById('forgot-password-panel');
+    const changePanel = document.getElementById('change-password-panel');
+    const titleEl = document.getElementById('auth-subpanel-title');
+    const feedbackEl = document.getElementById('subpanel-feedback');
+
+    if (modalBox) modalBox.style.display = 'block';
+    if (feedbackEl) feedbackEl.style.display = 'none';
+
+    if (mode === 'forgot') {
+        if (forgotPanel) forgotPanel.style.display = 'block';
+        if (changePanel) changePanel.style.display = 'none';
+        if (titleEl) titleEl.textContent = 'Mot de passe oublié';
+    } else {
+        if (forgotPanel) forgotPanel.style.display = 'none';
+        if (changePanel) changePanel.style.display = 'block';
+        if (titleEl) titleEl.textContent = 'Changer le mot de passe';
+    }
+}
+
+function closeAuthSubpanel() {
+    const modalBox = document.getElementById('auth-modal-box');
+    if (modalBox) modalBox.style.display = 'none';
+}
+
+function saveForgotPassword() {
+    const inp = document.getElementById('reset-new-pin');
+    const val = inp ? String(inp.value).trim() : '';
+    if (!val) {
+        setSubpanelFeedback('Entrez un nouveau code avant d\'enregistrer.', true);
+        return;
+    }
+    setStoredPin(val);
+    const loginPin = document.getElementById('login-pin');
+    if (loginPin) loginPin.value = val;
+    setSubpanelFeedback(`Nouveau code enregistré (${val}). Cliquez sur Se connecter.`);
+}
+
+function resetDefaultPassword() {
+    setStoredPin(DEFAULT_AUTH_PIN);
+    const resetInp = document.getElementById('reset-new-pin');
+    const loginPin = document.getElementById('login-pin');
+    if (resetInp) resetInp.value = DEFAULT_AUTH_PIN;
+    if (loginPin) loginPin.value = DEFAULT_AUTH_PIN;
+    setSubpanelFeedback('Code réinitialisé sur 1234.');
+}
+
+function confirmPasswordChange() {
+    const currInp = document.getElementById('current-pin-input');
+    const nextInp = document.getElementById('new-pin-input');
+    const confInp = document.getElementById('confirm-pin-input');
+
+    const curr = currInp ? String(currInp.value).trim() : '';
+    const next = nextInp ? String(nextInp.value).trim() : '';
+    const conf = confInp ? String(confInp.value).trim() : '';
+
+    if (curr !== getStoredPin()) {
+        setSubpanelFeedback('Mot de passe actuel incorrect.', true);
+        return;
+    }
+    if (!next) {
+        setSubpanelFeedback('Veuillez saisir un nouveau mot de passe.', true);
+        return;
+    }
+    if (next !== conf) {
+        setSubpanelFeedback('La confirmation ne correspond pas.', true);
+        return;
+    }
+
+    setStoredPin(next);
+    if (currInp) currInp.value = '';
+    if (nextInp) nextInp.value = '';
+    if (confInp) confInp.value = '';
+    const loginPin = document.getElementById('login-pin');
+    if (loginPin) loginPin.value = next;
+    setSubpanelFeedback('Mot de passe modifié avec succès !');
+}
+
+document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'login-form') {
+        e.preventDefault();
+        handleLogin(e);
+    }
+});
+
 /* --- LOGOS INSTANTANÉS --- */
 function applyLogoToAllDocuments(src, markCustom = false) {
     if (!src) return;
@@ -848,7 +1044,7 @@ function filterArchives(cat, btn) {
     renderArchives(cat);
 }
 
-/* --- NAVIGATION, GESTES TACTILES, AUTHENTIFICATION & IMPRESSION --- */
+/* --- NAVIGATION, GESTES TACTILES & IMPRESSION --- */
 function toggleMenu() {
     document.getElementById('side-menu')?.classList.toggle('open');
 }
@@ -922,231 +1118,6 @@ function applyThemeState(isDark) {
 
 function toggleThemeMode() {
     applyThemeState(!document.body.classList.contains('dark-mode'));
-}
-
-function getStoredPin() {
-    try {
-        const val = localStorage.getItem(AUTH_PIN_KEY);
-        return val ? String(val) : memoryPinFallback;
-    } catch (e) {
-        return memoryPinFallback;
-    }
-}
-
-function setStoredPin(pin) {
-    const cleanPin = String(pin || DEFAULT_AUTH_PIN).trim();
-    memoryPinFallback = cleanPin;
-    try {
-        localStorage.setItem(AUTH_PIN_KEY, cleanPin);
-    } catch (e) {}
-}
-
-function showAppShell(userName) {
-    const loginScreen = document.getElementById('login-screen');
-    const appShell = document.getElementById('app-shell');
-    const activeUserDisplay = document.getElementById('active-user-display');
-    const homeUserName = document.getElementById('home-user-name');
-
-    if (loginScreen) loginScreen.style.display = 'none';
-    if (appShell) appShell.style.display = 'block';
-    if (activeUserDisplay) activeUserDisplay.textContent = userName || 'Dedick MPIANA';
-    if (homeUserName) homeUserName.textContent = userName || 'Dedick MPIANA';
-
-    try { hydrateAllLogosInstant(); } catch (e) {}
-    try { initSignaturePads(); } catch (e) {}
-    try { restoreAllStampOffsets(); } catch (e) {}
-    try { restoreHeaderStyleState(); } catch (e) {}
-}
-
-function handleLogin(event) {
-    if (event) event.preventDefault();
-
-    const userInput = document.getElementById('login-user');
-    const pinInput = document.getElementById('login-pin');
-    const rememberInput = document.getElementById('login-remember');
-    const errEl = document.getElementById('login-error');
-    const okEl = document.getElementById('login-success');
-
-    const user = (userInput && userInput.value ? userInput.value : 'Dedick MPIANA').trim() || 'Dedick MPIANA';
-    const pin = pinInput ? String(pinInput.value).trim() : '';
-    const remember = rememberInput ? !!rememberInput.checked : true;
-    const expectedPin = String(getStoredPin()).trim();
-
-    if (errEl) errEl.style.display = 'none';
-    if (okEl) okEl.style.display = 'none';
-
-    if (!pin) {
-        if (errEl) {
-            errEl.textContent = 'Veuillez entrer votre code d\'accès (par défaut : 1234).';
-            errEl.style.display = 'block';
-        }
-        return;
-    }
-
-    if (pin !== expectedPin) {
-        if (errEl) {
-            errEl.textContent = `Mot de passe incorrect. Code par défaut : ${expectedPin}`;
-            errEl.style.display = 'block';
-        }
-        return;
-    }
-
-    const sessionData = { loggedIn: true, user, remember };
-    memorySessionFallback = sessionData;
-    try {
-        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
-    } catch (e) {}
-
-    if (okEl) {
-        okEl.textContent = 'Connexion réussie...';
-        okEl.style.display = 'block';
-    }
-
-    showAppShell(user);
-}
-
-function logoutApp() {
-    memorySessionFallback = null;
-    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
-
-    const sideMenu = document.getElementById('side-menu');
-    const appShell = document.getElementById('app-shell');
-    const loginScreen = document.getElementById('login-screen');
-    const pinInp = document.getElementById('login-pin');
-    const okEl = document.getElementById('login-success');
-    const errEl = document.getElementById('login-error');
-
-    if (sideMenu) sideMenu.classList.remove('open');
-    if (appShell) appShell.style.display = 'none';
-    if (loginScreen) loginScreen.style.display = 'flex';
-    if (pinInp) pinInp.value = '';
-    if (okEl) okEl.style.display = 'none';
-    if (errEl) errEl.style.display = 'none';
-}
-
-function setupPasswordPanels() {
-    const loginForm = document.getElementById('login-form');
-    const modalBox = document.getElementById('auth-modal-box');
-    const forgotPanel = document.getElementById('forgot-password-panel');
-    const changePanel = document.getElementById('change-password-panel');
-    const titleEl = document.getElementById('auth-subpanel-title');
-    const feedbackEl = document.getElementById('subpanel-feedback');
-
-    const btnForgot = document.getElementById('btn-forgot-pwd');
-    const btnChange = document.getElementById('btn-change-pwd');
-    const btnClose = document.getElementById('btn-close-auth-modal');
-    const btnSaveForgot = document.getElementById('btn-save-forgot-pin');
-    const btnResetDefault = document.getElementById('btn-reset-default-pin');
-    const btnConfirmChange = document.getElementById('btn-confirm-change-pin');
-
-    function showFeedback(msg, isError = false) {
-        if (!feedbackEl) return;
-        feedbackEl.textContent = msg;
-        feedbackEl.style.display = 'block';
-        feedbackEl.style.color = isError ? '#dc2626' : '#16a34a';
-    }
-
-    if (loginForm && !loginForm.dataset.bound) {
-        loginForm.dataset.bound = '1';
-        loginForm.addEventListener('submit', handleLogin);
-    }
-
-    if (btnForgot && !btnForgot.dataset.bound) {
-        btnForgot.dataset.bound = '1';
-        btnForgot.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (modalBox) modalBox.style.display = 'block';
-            if (forgotPanel) forgotPanel.style.display = 'block';
-            if (changePanel) changePanel.style.display = 'none';
-            if (titleEl) titleEl.textContent = 'Mot de passe oublié';
-            if (feedbackEl) feedbackEl.style.display = 'none';
-        });
-    }
-
-    if (btnChange && !btnChange.dataset.bound) {
-        btnChange.dataset.bound = '1';
-        btnChange.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (modalBox) modalBox.style.display = 'block';
-            if (forgotPanel) forgotPanel.style.display = 'none';
-            if (changePanel) changePanel.style.display = 'block';
-            if (titleEl) titleEl.textContent = 'Changer le mot de passe';
-            if (feedbackEl) feedbackEl.style.display = 'none';
-        });
-    }
-
-    if (btnClose && !btnClose.dataset.bound) {
-        btnClose.dataset.bound = '1';
-        btnClose.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (modalBox) modalBox.style.display = 'none';
-        });
-    }
-
-    if (btnSaveForgot && !btnSaveForgot.dataset.bound) {
-        btnSaveForgot.dataset.bound = '1';
-        btnSaveForgot.addEventListener('click', (e) => {
-            e.preventDefault();
-            const inp = document.getElementById('reset-new-pin');
-            const val = inp ? inp.value.trim() : '';
-            if (!val) {
-                showFeedback('Entrez un nouveau code avant d\'enregistrer.', true);
-                return;
-            }
-            setStoredPin(val);
-            const loginPin = document.getElementById('login-pin');
-            if (loginPin) loginPin.value = val;
-            showFeedback(`Nouveau code enregistré (${val}). Vous pouvez cliquer sur Se connecter.`);
-        });
-    }
-
-    if (btnResetDefault && !btnResetDefault.dataset.bound) {
-        btnResetDefault.dataset.bound = '1';
-        btnResetDefault.addEventListener('click', (e) => {
-            e.preventDefault();
-            setStoredPin(DEFAULT_AUTH_PIN);
-            const resetInp = document.getElementById('reset-new-pin');
-            const loginPin = document.getElementById('login-pin');
-            if (resetInp) resetInp.value = DEFAULT_AUTH_PIN;
-            if (loginPin) loginPin.value = DEFAULT_AUTH_PIN;
-            showFeedback('Code réinitialisé sur 1234.');
-        });
-    }
-
-    if (btnConfirmChange && !btnConfirmChange.dataset.bound) {
-        btnConfirmChange.dataset.bound = '1';
-        btnConfirmChange.addEventListener('click', (e) => {
-            e.preventDefault();
-            const currInp = document.getElementById('current-pin-input');
-            const nextInp = document.getElementById('new-pin-input');
-            const confInp = document.getElementById('confirm-pin-input');
-
-            const curr = currInp ? currInp.value.trim() : '';
-            const next = nextInp ? nextInp.value.trim() : '';
-            const conf = confInp ? confInp.value.trim() : '';
-
-            if (curr !== String(getStoredPin()).trim()) {
-                showFeedback('Mot de passe actuel incorrect.', true);
-                return;
-            }
-            if (!next) {
-                showFeedback('Veuillez saisir un nouveau mot de passe.', true);
-                return;
-            }
-            if (next !== conf) {
-                showFeedback('La confirmation ne correspond pas.', true);
-                return;
-            }
-
-            setStoredPin(next);
-            if (currInp) currInp.value = '';
-            if (nextInp) nextInp.value = '';
-            if (confInp) confInp.value = '';
-            const loginPin = document.getElementById('login-pin');
-            if (loginPin) loginPin.value = next;
-            showFeedback('Mot de passe modifié avec succès !');
-        });
-    }
 }
 
 function openPrintPreview() {
@@ -1249,7 +1220,6 @@ function initApplicationOnce() {
         applyThemeState(savedTheme === 'dark');
     } catch (e) {}
 
-    try { setupPasswordPanels(); } catch (e) {}
     try { hydrateAllLogosInstant(); } catch (e) {}
     try { initSignaturePads(); } catch (e) {}
     try { initSwipeNavigation(); } catch (e) {}
